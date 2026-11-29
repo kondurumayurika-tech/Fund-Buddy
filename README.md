@@ -14,6 +14,50 @@ Retrieval → Generation** — is visible and demoable on its own.
 
 ---
 
+## Hosted Streamlit UI (Fund Buddy)
+
+**Live app:** [LIVE LINK HERE]
+
+Fund Buddy is the public chat UI at `streamlit_app.py`. Viewers open the link in a
+browser; they do not need GitHub, Python, or an API key. It is **facts-only. No
+investment advice.** The app answers only from the five approved HDFC pages.
+
+### Run the UI locally
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python -m pip install -r requirements.txt
+.\.venv\Scripts\python -m streamlit run streamlit_app.py
+```
+
+For local answers, copy `.env.example` to `.env` and add your own Groq key.
+For hosting, add the key in **Streamlit Community Cloud → App settings →
+Secrets** as:
+
+```toml
+GROQ_API_KEY = "your-new-key"
+```
+
+Never commit `.env`, `.streamlit/secrets.toml`, or any API key. The example file
+`.streamlit/secrets.toml.example` contains only a placeholder.
+
+### Known limits
+
+- Answers reflect the date of the last ingestion, shown on each source chip.
+- Free Streamlit apps sleep when idle; the first visit after that is slow.
+- The first cloud boot is also slow because the embedding model downloads.
+- Advice, PII, performance and unknown questions are refused or shown as not found.
+
+### Hosting fallbacks (only if the deploy log needs them)
+
+- If the build runs out of memory during the large `torch` download, put `torch`
+  at the top of `requirements.txt` with
+  `--extra-index-url https://download.pytorch.org/whl/cpu`. Do not add this now.
+- If Chroma fails with an old `sqlite3` version error, add `pysqlite3-binary`
+  and a small sqlite shim. Do not add this now unless that error appears.
+
+---
+
 ## Quick start
 
 ```powershell

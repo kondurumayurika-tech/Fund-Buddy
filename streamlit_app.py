@@ -38,16 +38,18 @@ ARROW_SVG = (
     "</svg>"
 )
 
-# Load .env if present. On Streamlit Cloud, use Secrets instead.
-load_env()
-if not os.getenv("GROQ_API_KEY"):
-    # This UI lives in a copy of the project; the key stays in the original.
-    load_dotenv(ROOT.parent / ".env", override=False)
+# Streamlit Secrets win in the cloud; .env is only a local fallback.
 try:
-    if "GROQ_API_KEY" in st.secrets:
-        os.environ.setdefault("GROQ_API_KEY", str(st.secrets["GROQ_API_KEY"]))
+    secret_key = st.secrets["GROQ_API_KEY"]
 except Exception:
-    pass  # No secrets file locally is fine.
+    secret_key = ""  # No secrets file locally is fine.
+if secret_key:
+    os.environ["GROQ_API_KEY"] = str(secret_key)
+else:
+    load_env()
+    if not os.getenv("GROQ_API_KEY"):
+        # This UI lives in a copy of the project; the key stays in the original.
+        load_dotenv(ROOT.parent / ".env", override=False)
 
 st.set_page_config(page_title="Fund Buddy", page_icon="🌱", layout="wide")
 st.markdown(CSS, unsafe_allow_html=True)
