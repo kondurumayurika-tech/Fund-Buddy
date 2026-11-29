@@ -297,12 +297,12 @@ div[data-testid="stHorizontalBlock"]:has(button[kind="secondary"])
 /* All three share one spot near the arrow's start, just above Send. */
 [data-testid="stMainBlockContainer"] .st-key-examples .st-key-example1,
 [data-testid="stMainBlockContainer"] .st-key-examples .st-key-example_row2 {
-  position: absolute; right: 86px; bottom: 0; margin: 0;
+  position: absolute; right: 86px; bottom: -16px; margin: 0;
   width: max-content !important; max-width: none !important; flex: none !important;
 }
 [data-testid="stMainBlockContainer"] .st-key-examples .st-key-example2,
 [data-testid="stMainBlockContainer"] .st-key-examples .st-key-example3 {
-  position: absolute; right: 0; bottom: 0; margin: 0;
+  position: absolute; right: 0; bottom: -16px; margin: 0;
   width: max-content !important; max-width: none !important; flex: none !important;
 }
 [data-testid="stMainBlockContainer"] .st-key-examples .st-key-example1 button {
@@ -324,6 +324,7 @@ div[data-testid="stHorizontalBlock"]:has(button[kind="secondary"])
 .ff-arrow-label {
   font-family: 'Caveat', cursive;
   font-size: 24px; font-weight: 700; color: #3F6B4C;
+  line-height: 1; margin-bottom: 28px;
   transform: rotate(-3deg); transform-origin: right center;
   opacity: 0; animation: fade-label .6s ease-out 1.7s forwards;
 }
