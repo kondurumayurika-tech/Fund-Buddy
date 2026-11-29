@@ -1,0 +1,18 @@
+# Selector overrides for the loader.
+#
+# The extractor walks the body and does not depend on Groww's class names, so
+# no overrides are needed today. If a page changes shape and extraction starts
+# returning too little text, pin a root selector or add drop selectors here
+# instead of editing Python.
+#
+# Example:
+#   pages:
+#     hdfc-large-cap:
+#       root: "div.fundDetails_fundDetailsContainer__SLn0o"
+#       drop_selectors: ["div[class*=rodal]", "footer"]
+
+defaults:
+  root: null
+  drop_selectors: []
+
+pages: {}

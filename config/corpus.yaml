@@ -1,0 +1,39 @@
+# Frozen allowlist for the FAQ assistant.
+# These are the ONLY pages the pipeline may ever fetch.
+# Do not add internal links, other AMCs, or third-party sources.
+
+corpus:
+  - id: hdfc-amc-overview
+    url: https://groww.in/mutual-funds/amc/hdfc-mutual-funds
+    page_title: AMC overview - HDFC Mutual Fund
+    scheme: HDFC Mutual Fund
+    plan: null
+    category: AMC
+
+  - id: hdfc-large-cap
+    url: https://groww.in/mutual-funds/hdfc-large-cap-fund-direct-growth
+    page_title: HDFC Large Cap Fund Direct Growth
+    scheme: HDFC Large Cap Fund
+    plan: Direct Growth
+    category: Large Cap
+
+  - id: hdfc-flexi-cap
+    url: https://groww.in/mutual-funds/hdfc-equity-fund-direct-growth
+    page_title: HDFC Flexi Cap Direct Plan Growth
+    scheme: HDFC Flexi Cap Fund
+    plan: Direct Growth
+    category: Flexi Cap
+
+  - id: hdfc-elss
+    url: https://groww.in/mutual-funds/hdfc-elss-tax-saver-fund-direct-plan-growth
+    page_title: HDFC ELSS Tax Saver Fund Direct Plan Growth
+    scheme: HDFC ELSS Tax Saver Fund
+    plan: Direct Growth
+    category: ELSS
+
+  - id: hdfc-mid-cap
+    url: https://groww.in/mutual-funds/hdfc-mid-cap-fund-direct-growth
+    page_title: HDFC Mid Cap Fund Direct Growth
+    scheme: HDFC Mid Cap Fund
+    plan: Direct Growth
+    category: Mid Cap

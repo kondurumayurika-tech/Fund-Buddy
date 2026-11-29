@@ -1,0 +1,17 @@
+[project]
+name = "mf-faq-assistant"
+version = "0.1.0"
+description = "Facts-only mutual fund FAQ assistant over a frozen 5-page Groww corpus"
+requires-python = ">=3.11"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+exclude = [".venv", "artifacts"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

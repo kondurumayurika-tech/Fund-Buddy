@@ -1,0 +1,56 @@
+# Retrieval tuning - kept out of code so it can be changed without a rebuild.
+retrieval:
+  top_k: 12          # over-fetch before filtering
+  top_n: 6           # final number of chunks handed to generation
+  score_floor: 0.25  # cosine similarity floor (1 - Chroma distance)
+  max_per_heading: 2 # per scheme, so one page cannot crowd out the others
+
+# Question -> approved page aliases. An empty match means "search all pages".
+# "HDFC" alone is deliberately NOT an alias: it appears in every scheme.
+aliases:
+  hdfc-amc-overview:
+    - hdfc mutual fund
+    - hdfc amc
+    - hdfc asset management
+    - amc overview
+  hdfc-large-cap:
+    - hdfc large cap
+    - large cap fund
+    - large cap
+  hdfc-flexi-cap:
+    - hdfc flexi cap
+    - hdfc equity fund
+    - flexi cap
+    - equity fund
+  hdfc-elss:
+    - hdfc elss
+    - elss
+    - tax saver
+    - tax saving fund
+  hdfc-mid-cap:
+    - hdfc mid cap
+    - mid cap fund
+    - mid cap
+
+# Mentioning a different fund house makes the question out of scope for this
+# frozen corpus. Matched on word boundaries.
+out_of_scope_terms:
+  - sbi
+  - icici
+  - kotak
+  - axis
+  - aditya birla
+  - birla sun life
+  - uti
+  - navi
+  - mirae asset
+  - parag parikh
+  - dsp
+  - tata
+  - idfc
+  - indiabulls
+  - franklin templeton
+  - hsbc
+  - pnb
+  - canara robeco
+  - bank of baroda

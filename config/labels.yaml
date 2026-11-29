@@ -1,0 +1,69 @@
+# Canonical fact fields -> label variants observed on the Groww pages.
+#
+# Matching is case-insensitive. A text node matches a variant when it equals the
+# variant, or when it starts with the variant followed by a separator
+# (":", "-", "of", "is", a digit, ...). Variants are NOT assumed to be shared
+# across pages - the loader probes each page and records what it finds.
+
+fields:
+  expense_ratio:
+    display: Expense ratio
+    variants:
+      - Expense ratio
+      - Total expense ratio
+
+  exit_load:
+    display: Exit load
+    variants:
+      - Exit load
+      - Exit Load
+
+  min_sip:
+    display: Minimum SIP
+    variants:
+      - Min. for SIP
+      - Minimum SIP
+      - Min SIP
+      - Minimum SIP Investment
+
+  min_lumpsum:
+    display: Minimum lumpsum
+    variants:
+      - Min. for first investment
+      - Minimum Lumpsum Investment
+      - Min. Lumpsum
+
+  fund_size:
+    display: Fund size (AUM)
+    variants:
+      - Fund size (AUM)
+      - Fund size
+      - AUM
+
+  nav:
+    display: NAV
+    variants:
+      - NAV
+
+  rating:
+    display: Rating
+    variants:
+      - Rating
+
+  benchmark:
+    display: Benchmark
+    variants:
+      - Fund benchmark
+      - Benchmark index
+      - Benchmark
+
+# Facts that must be present after parsing, per page kind.
+# A page whose extraction misses these fails the build instead of degrading.
+required:
+  scheme:
+    - expense_ratio
+    - exit_load
+    - min_sip
+    - benchmark
+  ELSS:
+    - lock_in

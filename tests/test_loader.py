@@ -1,0 +1,142 @@
+"""Phase 0 / Phase 1 tests - all offline, driven by cached HTML."""
+
+from __future__ import annotations
+
+import json
+import re
+
+import pytest
+import yaml
+from bs4 import BeautifulSoup
+
+from ingest.loader import (
+    CONFIG_PATH,
+    ROOT,
+    Document,
+    _table_to_text,
+    assert_facts,
+    load_label_map,
+    parse_document,
+)
+
+RAW = ROOT / "artifacts" / "raw"
+DOCS = ROOT / "artifacts" / "processed" / "documents.jsonl"
+
+
+def corpus() -> list[dict]:
+    return yaml.safe_load(CONFIG_PATH.read_text(encoding="utf-8"))["corpus"]
+
+
+def documents() -> list[dict]:
+    if not DOCS.exists():
+        pytest.skip("run `python -m ingest.pipeline` first")
+    rows = DOCS.read_text(encoding="utf-8").splitlines()
+    return [json.loads(line) for line in rows if line.strip()]
+
+
+def scheme_docs() -> list[dict]:
+    return [doc for doc in documents() if doc["category"] != "AMC"]
+
+
+def test_corpus_is_frozen_to_five_pages() -> None:
+    entries = corpus()
+    assert len(entries) == 5
+    assert len({entry["id"] for entry in entries}) == 5
+    for entry in entries:
+        assert entry["url"].startswith("https://groww.in/")
+        assert entry["scheme"]
+    assert {entry["category"] for entry in entries} == {
+        "AMC",
+        "Large Cap",
+        "Flexi Cap",
+        "ELSS",
+        "Mid Cap",
+    }
+
+
+def test_no_duplicate_urls() -> None:
+    urls = [entry["url"] for entry in corpus()]
+    assert len(urls) == len(set(urls))
+
+
+def test_table_is_flattened_to_label_value() -> None:
+    soup = BeautifulSoup("<table><tr><th>Expense ratio</th><td>1.03%</td></tr></table>", "lxml")
+    assert _table_to_text(soup.table) == "Expense ratio: 1.03%"
+
+
+def test_performance_columns_are_dropped() -> None:
+    html = "<table><tr><th>Expense ratio</th><th>1Y Returns</th></tr>"
+    html += "<tr><td>0.99%</td><td>+10%</td></tr></table>"
+    soup = BeautifulSoup(html, "lxml")
+    text = _table_to_text(soup.table)
+    assert "Expense ratio" in text
+    assert "0.99%" in text
+    assert "10%" not in text
+
+
+def test_parse_document_shape() -> None:
+    entry = next(item for item in corpus() if item["id"] == "hdfc-large-cap")
+    if not (RAW / f"{entry['id']}.html").exists():
+        pytest.skip("run `python -m ingest.pipeline` first")
+    html = (RAW / f"{entry['id']}.html").read_text(encoding="utf-8")
+
+    document = parse_document(html, entry)
+
+    assert document.id == entry["id"]
+    assert document.url == entry["url"]
+    assert document.fetched_at.endswith("+00:00")
+    assert document.sections
+    assert document.char_count > 3000
+    for section in document.sections:
+        assert "<script" not in section.text.lower()
+        assert section.kind in {"text", "table", "list", "fact"}
+
+
+def test_scheme_facts_present() -> None:
+    for document in scheme_docs():
+        assert {"expense_ratio", "exit_load", "min_sip", "benchmark"} <= set(document["facts"]), (
+            f"{document['id']} is missing a required fact"
+        )
+        if document["category"] == "ELSS":
+            assert "lock_in" in document["facts"]
+
+
+def test_fact_values_are_well_formed() -> None:
+    for document in scheme_docs():
+        facts = document["facts"]
+        assert re.fullmatch(r"\d+(\.\d+)?%", facts["expense_ratio"]), document["id"]
+        assert "₹" in facts["min_sip"], document["id"]
+        assert "₹" in facts["fund_size"], document["id"]
+        assert "₹" in facts["nav"], document["id"]
+        assert len(facts["benchmark"]) > 5, document["id"]
+        assert facts["exit_load"], document["id"]
+        assert "risk" in facts["risk_level"].lower(), document["id"]
+
+
+def test_noise_and_performance_sections_are_absent() -> None:
+    noise = re.compile(r"why invest|compare similar|returns? calculator|fund performance", re.I)
+    performance = re.compile(r"annualized returns|would've become|[+-]\s*\d+\.\d+\s*%", re.I)
+    for document in documents():
+        for section in document["sections"]:
+            assert not noise.search(section["heading"]), (document["id"], section["heading"])
+            assert not performance.search(section["text"]), (document["id"], section["heading"])
+            assert not re.match(r"(?:[a-z]+ )*calculator", section["text"], re.I), (
+                document["id"],
+                section["heading"],
+            )
+
+
+def test_required_fact_gate_fails_loud() -> None:
+    config = load_label_map()
+    incomplete = Document(
+        id="broken",
+        url="",
+        page_title="",
+        scheme="X",
+        plan="Direct",
+        category="Large Cap",
+        fetched_at="",
+        char_count=0,
+    )
+    with pytest.raises(RuntimeError, match="missing required facts"):
+        assert_facts(incomplete, config)

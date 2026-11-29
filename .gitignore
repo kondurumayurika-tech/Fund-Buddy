@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+
+# Generated artifacts
+artifacts/raw/
+artifacts/processed/
+artifacts/chroma/

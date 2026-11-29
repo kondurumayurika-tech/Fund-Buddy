@@ -1,0 +1,166 @@
+# Mutual Fund FAQ Assistant
+
+A facts-only chat assistant that answers questions about HDFC Mutual Fund
+schemes using **only five official Groww pages**, with a source link on every
+answer. It never gives investment advice.
+
+Built as a staged RAG pipeline so each step — **Loading → Chunking → Embedding →
+Retrieval → Generation** — is visible and demoable on its own.
+
+```
+5 Groww pages → documents.jsonl → chunks.jsonl → Chroma/MiniLM
+             → retrieved hits + one source → guardrails → ≤3-sentence answer
+```
+
+---
+
+## Quick start
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python -m pip install -r requirements-ml.txt
+
+# Loading -> Chunking -> Embedding -> Chroma index
+.\.venv\Scripts\python -m ingest.pipeline
+
+# Inspect what was extracted
+.\.venv\Scripts\python -m ingest.inspect
+.\.venv\Scripts\python -m ingest.inspect "expense ratio"
+.\.venv\Scripts\python -m ingest.chunker --stats
+
+# Check the vector index with a sample query
+.\.venv\Scripts\python -m ingest.embedder --query "expense ratio of flexi cap"
+
+# See every stage and run the golden-set evaluation
+.\.venv\Scripts\python -m scripts.demo
+.\.venv\Scripts\python -m eval.run_eval
+
+# Serve the UI
+.\.venv\Scripts\uvicorn api.main:app --reload --port 8000
+```
+
+Copy `.env.example` to `.env` and add a Groq key for live answers. `envconfig.py`
+loads `.env` automatically at startup, so **restart the server after changing the
+key**. Every other stage — including all refusals and the evaluation harness —
+works without it.
+
+---
+
+## Project layout
+
+```
+architecture.md          design: stages, schema, guardrails
+prd.md                   requirements: FR-1..25, metrics, scope
+implementation.md        phase plan with acceptance gates
+problemstatement.txt     original brief (text)
+Problem Statement.docx   original brief
+
+config/corpus.yaml       the 5 allowlisted URLs - the entire corpus
+config/retrieval.yaml    retrieval tuning, aliases, out-of-scope terms
+ingest/loader.py         Stage 1: fetch (cached) + parse
+ingest/pipeline.py       orchestrator (all four ingestion stages)
+ingest/inspect.py        corpus outline / keyword search
+ingest/chunker.py        Stage 2: chunks + metadata
+ingest/embedder.py       Stage 3: MiniLM vectors + Chroma index
+retrieval/retriever.py   Stage 4: filter + rank + dedupe hits
+retrieval/eval.py        30-question retrieval eval set
+generation/answerer.py   Stage 5: Groq call + citation/timestamp
+generation/prompts.py    grounded, injection-resistant prompt
+api/guardrails.py        PII, advice, performance, out-of-scope checks
+envconfig.py             loads .env at startup (GROQ_API_KEY, GROQ_MODEL)
+api/main.py              Phase 6: FastAPI health/chat/corpus + static mount
+web/                     static chat UI (HTML/CSS/JS, no build step)
+eval/questions.jsonl     30 factual + 6 refusal + 3 PII cases
+eval/run_eval.py         golden-set runner with dated results
+scripts/demo.py          stage-by-stage demo with real artifacts
+tests/                   offline tests over cached HTML
+
+requirements-ml.txt      optional Stage 3 dependencies (torch, chromadb)
+artifacts/raw/           cached HTML (git-ignored)
+artifacts/processed/     documents.jsonl, chunks.jsonl, embeddings.npy,
+                         chunk_ids.json (git-ignored)
+artifacts/chroma/        persistent vector store (git-ignored)
+```
+
+---
+
+## Status
+
+| Phase | Scope | State |
+|---|---|---|
+| 0 | Foundation | ✅ |
+| 1 | Loading | ✅ done |
+| 2 | Chunking | ✅ done |
+| 3 | Embedding + index | ✅ done |
+| 4 | Retrieval | ✅ done |
+| 5 | Generation + guardrails | ✅ done (needs key for live answers) |
+| 6 | API | ✅ done (live chat needs key) |
+| 7 | UI | ✅ done |
+| 8 | Evaluation | ✅ done |
+| 9 | Demo + docs | ✅ done |
+
+See `implementation.md` for tasks, gates and estimates.
+
+---
+
+## Rules the product must keep
+
+- Public sources only — the 5 URLs in `config/corpus.yaml`, nothing else.
+- Every answer carries exactly one citation from the retrieved context.
+- Answers ≤ 3 sentences, plus `Last updated from sources: <date>`.
+- No advice, no return calculations, no performance claims.
+- No PII accepted or stored (PAN, Aadhaar, account numbers, OTPs, emails, phones).
+
+---
+
+## Commands
+
+| Command | Purpose |
+|---|---|
+| `python -m ingest.pipeline` | Load → chunk → embed → index (`--force`, `--progress`) |
+| `python -m ingest.chunker --stats` | Rebuild chunks and print statistics |
+| `python -m ingest.embedder` | Rebuild vectors + Chroma index (`--query`, `--progress`) |
+| `python -m retrieval.retriever "question"` | Show ranked chunks with scores and URLs |
+| `python -m retrieval.eval` | 30-question retrieval eval |
+| `python -m generation.answerer "question"` | One grounded answer (needs `GROQ_API_KEY`) |
+| `uvicorn api.main:app --reload --port 8000` | Serve API + static UI |
+| `python -m ingest.inspect` | Section outline per document |
+| `python -m ingest.inspect "<term>"` | Keyword search across sections |
+| `python -m eval.run_eval` | Golden-set metrics + dated `eval/results/*.json` |
+| `python -m scripts.demo` | Stage-by-stage walkthrough with real data |
+| `pytest` | Offline tests (60 passed, 5 skipped) |
+| `RUN_MODEL_TESTS=1 pytest` | Include live index/model integration tests |
+| `ruff check .` | Lint |
+
+---
+
+## Limitations (stated plainly)
+
+- **Five pages only.** The corpus is frozen in `config/corpus.yaml`; other AMCs,
+  third-party blogs and internal Groww links are never fetched.
+- **HDFC only.** Questions naming another fund house are refused.
+- **No statement-download answer.** None of the five pages mentions "statement".
+  That question gets an explicit "not found in the approved sources" reply.
+- **No advice, returns or calculations.** Performance data is stripped at the
+  loader and blocked again by generation guardrails.
+- **No PII.** PAN, Aadhaar, account numbers, OTPs, emails and phones are rejected
+  before logging or model calls.
+- **Live Groq call not exercised here.** No `GROQ_API_KEY` was present, so the
+  client was tested with a fake. The configured model can be changed with
+  `GROQ_MODEL` in `.env`.
+
+---
+
+## Runbook
+
+- **Re-ingest after a page change:**
+  `python -m ingest.pipeline --force` (then `--progress` for visibility).
+- **Rebuild only the index:** `python -m ingest.embedder`.
+- **Rotate the Groq key:** update `GROQ_API_KEY` in `.env`, then restart the
+  server; no code change needed.
+- **Check retrieval quality:** `python -m retrieval.eval`, then
+  `python -m eval.run_eval` for the dated regression log.
+- **If a source layout changes:** adjust `config/extract.yaml` selectors or
+  `config/labels.yaml` variants; the fact assertion gate fails loudly rather
+  than producing a partial corpus.

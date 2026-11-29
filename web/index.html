@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="color-scheme" content="light">
+    <meta name="description" content="Facts-only answers about five approved HDFC mutual fund pages.">
+    <title>Mutual Fund FAQ Assistant</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">H</span>
+          <div>
+            <strong>Fund Facts Assistant</strong>
+            <span class="brand-sub">Five approved sources · no advice</span>
+          </div>
+        </div>
+        <span class="status-dot" title="Facts-only mode" aria-label="Facts-only mode"></span>
+      </header>
+
+      <main class="shell">
+        <section id="transcript" class="transcript" aria-live="polite" aria-relevant="additions text">
+          <article class="card welcome" id="welcome">
+            <div class="welcome-icon" aria-hidden="true">✦</div>
+            <h1>Ask about an HDFC fund</h1>
+            <p class="lede">
+              I answer only from five approved Groww pages — with one source link
+              on every answer. No opinions, predictions or return figures.
+            </p>
+
+            <div class="chips" role="group" aria-label="Example questions">
+              <button class="chip" type="button" data-question="What is the expense ratio of HDFC Large Cap Fund?">
+                Expense ratio of Large Cap?
+              </button>
+              <button class="chip" type="button" data-question="What is the minimum SIP for HDFC ELSS Tax Saver Fund?">
+                Minimum SIP for ELSS?
+              </button>
+              <button class="chip" type="button" data-question="What is the lock-in period for HDFC ELSS Tax Saver Fund?">
+                ELSS lock-in period?
+              </button>
+            </div>
+
+            <div class="coverage" id="coverage">
+              <p class="coverage-title">What I can cover</p>
+              <p class="muted" id="coverage-text">
+                HDFC Large Cap Fund, HDFC Flexi Cap Fund, HDFC ELSS Tax Saver Fund,
+                HDFC Mid Cap Fund and the HDFC AMC overview.
+              </p>
+              <a class="text-link" href="https://groww.in/mutual-funds/amc/hdfc-mutual-funds"
+                 target="_blank" rel="noopener noreferrer">View the AMC overview ↗</a>
+            </div>
+          </article>
+        </section>
+
+        <div class="bottom">
+          <form id="composer" class="composer" autocomplete="off">
+            <label class="sr-only" for="question">Your question</label>
+            <input id="question" name="question" type="text" maxlength="500"
+                   placeholder="Ask a fund fact question…" required>
+            <button id="send" type="submit" aria-label="Send question">
+              <span id="send-label">Send</span>
+            </button>
+          </form>
+          <footer class="footer">Facts-only. No investment advice.</footer>
+        </div>
+      </main>
+    </div>
+
+    <script src="/app.js" defer></script>
+  </body>
+</html>

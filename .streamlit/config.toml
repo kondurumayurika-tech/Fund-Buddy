@@ -1,0 +1,12 @@
+[theme]
+primaryColor = "#2E6B3F"
+backgroundColor = "#E6F2E0"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#0E2415"
+font = "nunito"
+
+[client]
+toolbarMode = "minimal"
+
+# Sidebar colours (#14301F / #E6F2E0) are applied in ui_styles.py because
+# Streamlit themes do not expose a separate sidebar colour setting.

@@ -1,0 +1,212 @@
+"""Stage 5 - grounded answer generation with deterministic guardrails.
+
+A Groq key is only needed for the live path. Tests inject a fake client, and
+every refusal is decided locally before any network call happens.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import sys
+from collections.abc import Callable
+from dataclasses import asdict, dataclass
+from typing import Any
+
+import httpx
+
+from api.guardrails import AMC_URL, Classification, classify, out_of_scope_answer, post_checks
+from envconfig import load_env
+from generation.prompts import SYSTEM_PROMPT, build_user_prompt, format_context
+from retrieval.retriever import Hit, retrieve_with_reason
+
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
+
+load_env()
+
+GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
+DEFAULT_MODEL = "qwen/qwen3.8-27b"
+
+
+@dataclass(frozen=True)
+class Answer:
+    text: str
+    citation_url: str
+    refused: bool
+    reason: str
+    last_updated: str = ""
+    confidence: float = 0.0
+    source_heading: str = ""
+
+
+class MissingAPIKey(RuntimeError):
+    pass
+
+
+class GroqClient:
+    def __init__(
+        self,
+        api_key: str | None = None,
+        *,
+        model: str | None = None,
+        timeout: float = 30.0,
+    ) -> None:
+        self.api_key = api_key or os.getenv("GROQ_API_KEY", "")
+        if not self.api_key:
+            raise MissingAPIKey(
+                "GROQ_API_KEY is not set. Add your key to .env, then restart the server."
+            )
+        self.model = model or os.getenv("GROQ_MODEL", DEFAULT_MODEL)
+        self.timeout = timeout
+
+    def complete(self, prompt: str) -> str:
+        payload = {
+            "model": self.model,
+            "messages": [
+                {"role": "system", "content": SYSTEM_PROMPT},
+                {"role": "user", "content": prompt},
+            ],
+            "temperature": 0.1,
+            "max_tokens": 300,
+            "response_format": {"type": "json_object"},
+        }
+        headers = {
+            "Authorization": f"Bearer {self.api_key}",
+            "Content-Type": "application/json",
+        }
+        with httpx.Client(timeout=self.timeout) as http:
+            response = http.post(GROQ_URL, headers=headers, json=payload)
+        if response.status_code == 401:
+            raise RuntimeError("Groq rejected GROQ_API_KEY (401).")
+        response.raise_for_status()
+        return response.json()["choices"][0]["message"]["content"]
+
+
+def parse_response(raw: str) -> dict | None:
+    text = (raw or "").strip()
+    if text.startswith("```"):
+        text = re.sub(r"^```(?:json)?\s*|\s*```$", "", text)
+    try:
+        payload = json.loads(text)
+    except (ValueError, TypeError):
+        return None
+    if not isinstance(payload, dict):
+        return None
+    if not all(key in payload for key in ("answer", "citation_url")):
+        return None
+    return payload
+
+
+def _fallback(hit: Hit) -> dict:
+    """Deterministic extractive answer when the model fails validation twice."""
+    body = hit.text.rsplit(" — ", 1)[-1].strip()
+    parts = [part for part in re.split(r"(?<=[.!?])\s+", body) if part]
+    snippet = " ".join(parts[:2])[:280] or hit.text[:280]
+    return {
+        "answer": f"The approved source states: {snippet}",
+        "citation_url": hit.url,
+        "confidence": 0.0,
+    }
+
+
+def answer(
+    question: str,
+    *,
+    client: Any = None,
+    retriever: Callable[[str], tuple[list[Hit], str]] = retrieve_with_reason,
+) -> Answer:
+    classification = classify(question)
+    if classification.kind != "ok":
+        return Answer(
+            text=classification.message,
+            citation_url=AMC_URL,
+            refused=True,
+            reason=classification.kind,
+        )
+
+    hits, reason = retriever(question)
+    if not hits:
+        if reason == "out_of_scope":
+            refusal = out_of_scope_answer()
+        else:
+            refusal = Classification(
+                "no_context",
+                "I couldn't find that in the approved sources. I can only answer from "
+                "the five pages listed in the project configuration.",
+            )
+        return Answer(
+            text=refusal.message,
+            citation_url=AMC_URL,
+            refused=True,
+            reason=reason or "no_context",
+        )
+
+    allowed_urls = {hit.url for hit in hits}
+    context = format_context(hits)
+    generator = client if client is not None else GroqClient()
+
+    payload: dict | None = None
+    failure = "invalid_json"
+    for attempt in range(2):
+        raw = generator.complete(build_user_prompt(question, hits, retry=attempt == 1))
+        payload = parse_response(raw)
+        if payload is None:
+            failure = "invalid_json"
+            continue
+        failure = post_checks(
+            str(payload.get("answer", "")),
+            str(payload.get("citation_url", "")),
+            allowed_urls,
+            context,
+        )
+        if not failure:
+            break
+
+    if payload is None or failure:
+        payload = _fallback(hits[0])
+
+    cited_url = str(payload["citation_url"])
+    cited_hit = next((hit for hit in hits if hit.url == cited_url), hits[0])
+    fetched_date = cited_hit.fetched_at[:10]
+
+    return Answer(
+        text=str(payload["answer"]).strip(),
+        citation_url=cited_url,
+        refused=False,
+        reason="",
+        last_updated=f"Last updated from sources: {fetched_date}",
+        confidence=float(payload.get("confidence") or 0.0),
+        source_heading=cited_hit.heading,
+    )
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Stage 5 - answer one question")
+    parser.add_argument("question", help="question to answer")
+    parser.add_argument("--json", action="store_true", help="print the Answer as JSON")
+    args = parser.parse_args(argv)
+
+    try:
+        result = answer(args.question)
+    except (MissingAPIKey, RuntimeError) as error:
+        print(error)
+        return 1
+
+    if args.json:
+        print(json.dumps(asdict(result), ensure_ascii=False, indent=2))
+        return 0
+
+    print(result.text)
+    print(f"\nSource: {result.citation_url}")
+    if result.last_updated:
+        print(result.last_updated)
+    if result.refused:
+        print(f"Reason: {result.reason}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,5 @@
+# Stage 3 - embedding + vector store (optional for Stages 1-2)
+sentence-transformers>=3.0,<6
+chromadb>=0.5,<2
+numpy>=1.26,<3
+tqdm>=4.66,<5
