@@ -6,6 +6,7 @@ streamlit_app.py injects CSS once with st.markdown(css, unsafe_allow_html=True).
 CSS = """
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@700&display=swap');
 
 html, body, [data-testid="stAppViewContainer"] {
   font-family: 'Nunito', sans-serif !important;
@@ -146,6 +147,7 @@ html, body, [data-testid="stAppViewContainer"] {
   transform: translateY(-3px) rotate(-.4deg);
   box-shadow: 0 10px 24px rgba(31, 74, 46, .16);
 }
+.welcome-bubble { max-width: 680px; }
 .bubble-user {
   background: #2E6B3F; color: #FFFFFF;
   border-radius: 22px 22px 6px 22px;
@@ -242,6 +244,97 @@ div[data-testid="stHorizontalBlock"]:has(button[kind="secondary"])
   font-size: 14px !important;
 }
 
+/* Empty-state example bubbles: one at a time for ~10s, then it fades away. */
+[data-testid="stMainBlockContainer"] .st-key-examples {
+  position: relative; height: 52px; margin: 8px 0 6px;
+  flex: none !important;
+}
+[data-testid="stMainBlockContainer"] .st-key-examples button {
+  background: #FFFFFF !important;
+  border: 1.5px solid #A9D1AE !important;
+  color: #1F4A2E !important;
+  border-radius: 999px !important;
+  font-family: 'Nunito', sans-serif !important;
+  font-size: 15px !important; font-weight: 700 !important;
+  padding: 12px 20px !important;
+  box-shadow: 0 6px 16px rgba(31, 74, 46, .12);
+  opacity: 0;
+  animation: pop .5s cubic-bezier(.34, 1.56, .64, 1) both,
+             floaty 3.2s ease-in-out infinite;
+}
+[data-testid="stMainBlockContainer"] .st-key-examples button:hover {
+  background: #C9E8CC !important;
+}
+[data-testid="stMainBlockContainer"] .st-key-examples button:focus-visible {
+  outline: 2px solid #2E6B3F;
+  outline-offset: 3px;
+}
+@keyframes pop {
+  0% { opacity: 0; transform: scale(.4) translateY(14px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+@keyframes floaty {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+/* Each wrapper owns one 10s slot, then hides until the chat resets. */
+[data-testid="stMainBlockContainer"] .st-key-examples .st-key-example1 {
+  animation: example-slot 30s linear both;
+}
+[data-testid="stMainBlockContainer"] .st-key-examples .st-key-example2 {
+  animation: example-slot 30s linear 10s both;
+}
+[data-testid="stMainBlockContainer"] .st-key-examples .st-key-example3 {
+  animation: example-slot 30s linear 20s both;
+}
+@keyframes example-slot {
+  0%   { opacity: 0; visibility: hidden; }
+  2%   { opacity: 1; visibility: visible; }
+  30%  { opacity: 1; visibility: visible; }
+  34%  { opacity: 0; visibility: hidden; }
+  100% { opacity: 0; visibility: hidden; }
+}
+/* All three share one spot near the arrow's start, just above Send. */
+[data-testid="stMainBlockContainer"] .st-key-examples .st-key-example1,
+[data-testid="stMainBlockContainer"] .st-key-examples .st-key-example_row2 {
+  position: absolute; right: 86px; bottom: 0; margin: 0;
+  width: max-content !important; max-width: none !important; flex: none !important;
+}
+[data-testid="stMainBlockContainer"] .st-key-examples .st-key-example2,
+[data-testid="stMainBlockContainer"] .st-key-examples .st-key-example3 {
+  position: absolute; right: 0; bottom: 0; margin: 0;
+  width: max-content !important; max-width: none !important; flex: none !important;
+}
+[data-testid="stMainBlockContainer"] .st-key-examples .st-key-example1 button {
+  margin-left: 0; animation-delay: .2s, 1s;
+}
+[data-testid="stMainBlockContainer"] .st-key-examples .st-key-example2 button {
+  margin-left: 0; animation-delay: 10.2s, 11s;
+}
+[data-testid="stMainBlockContainer"] .st-key-examples .st-key-example3 button {
+  margin-left: 0; animation-delay: 20.2s, 21s;
+}
+
+/* Arrow that points at Send, empty state only. */
+.ff-arrow-row {
+  display: flex; align-items: flex-end; justify-content: flex-end;
+  gap: 8px; height: 62px; padding-right: 6px;
+  margin-bottom: -10px; pointer-events: none;
+}
+.ff-arrow-label {
+  font-family: 'Caveat', cursive;
+  font-size: 24px; font-weight: 700; color: #3F6B4C;
+  transform: rotate(-3deg); transform-origin: right center;
+  opacity: 0; animation: fade-label .6s ease-out 1.7s forwards;
+}
+@keyframes fade-label { to { opacity: 1; } }
+.ff-arrow-row svg { display: block; }
+.arrow-line {
+  stroke-dasharray: 140; stroke-dashoffset: 140;
+  animation: draw .8s ease-out 1.1s forwards;
+}
+@keyframes draw { to { stroke-dashoffset: 0; } }
+
 [data-testid="stMainBlockContainer"] [data-testid="stTextInput"] input {
   height: 52px;
   background: #FFFFFF;
@@ -267,12 +360,22 @@ div[data-testid="stHorizontalBlock"]:has(button[kind="secondary"])
   div[data-testid="stHorizontalBlock"]:has(button[kind="tertiary"]) {
     margin-left: 0;
   }
+  .ff-arrow-row { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation: none !important; transition: none !important;
   }
+  /* Show every example at once and finish the arrow; no timing or motion. */
+  [data-testid="stMainBlockContainer"] .st-key-examples .st-key-example1,
+  [data-testid="stMainBlockContainer"] .st-key-examples .st-key-example2,
+  [data-testid="stMainBlockContainer"] .st-key-examples .st-key-example3 {
+    opacity: 1 !important; visibility: visible !important;
+  }
+  .st-key-examples button { opacity: 1 !important; }
+  .ff-arrow-label { opacity: 1 !important; }
+  .arrow-line { stroke-dashoffset: 0 !important; }
 }
 </style>
 """

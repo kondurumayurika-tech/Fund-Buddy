@@ -28,6 +28,15 @@ SHIELD_SVG = (
     '<path d="M8 1 15 4v5c0 4-3 7-7 8-4-1-7-4-7-8V4L8 1Z" fill="#00B386"/>'
     "</svg>"
 )
+ARROW_SVG = (
+    '<svg width="90" height="62" viewBox="0 0 90 62" aria-hidden="true">'
+    '<path class="arrow-line" d="M10 6 C62 0, 76 26, 46 50" fill="none" '
+    'stroke="#2E6B3F" stroke-width="3" stroke-linecap="round"/>'
+    '<path class="arrow-line" d="M34 42 L46 52 L58 44" fill="none" '
+    'stroke="#2E6B3F" stroke-width="3" stroke-linecap="round" '
+    'stroke-linejoin="round"/>'
+    "</svg>"
+)
 
 # Load .env if present. On Streamlit Cloud, use Secrets instead.
 load_env()
@@ -46,16 +55,18 @@ st.markdown(CSS, unsafe_allow_html=True)
 SPROUT = ROOT / "assets" / "sprout.svg"
 SPROUT_URI = base64.b64encode(SPROUT.read_bytes()).decode("ascii")
 
+# Questions follow the selected AMC, so no example names another AMC.
+BRAND = AMC.split()[0]  # "HDFC" from "HDFC Mutual Fund"
 SCHEME_CHIPS = {
-    "Large Cap": "What is the expense ratio of HDFC Large Cap Fund?",
-    "Flexi Cap": "What is the expense ratio of HDFC Flexi Cap Fund?",
-    "ELSS Tax Saver": "What is the lock-in period for HDFC ELSS Tax Saver Fund?",
-    "Mid Cap": "What is the expense ratio of HDFC Mid Cap Fund?",
+    "Large Cap": f"What is the expense ratio of {BRAND} Large Cap Fund?",
+    "Flexi Cap": f"What is the expense ratio of {BRAND} Flexi Cap Fund?",
+    "ELSS Tax Saver": f"What is the lock-in period for {BRAND} ELSS Tax Saver Fund?",
+    "Mid Cap": f"What is the expense ratio of {BRAND} Mid Cap Fund?",
 }
 EXAMPLES = [
-    "What is the expense ratio of HDFC Large Cap Fund?",
-    "What is the minimum SIP for HDFC ELSS Tax Saver Fund?",
-    "What is the lock-in period for HDFC ELSS Tax Saver Fund?",
+    SCHEME_CHIPS["Large Cap"],
+    f"What is the minimum SIP for {BRAND} ELSS Tax Saver Fund?",
+    SCHEME_CHIPS["ELSS Tax Saver"],
 ]
 
 
@@ -175,6 +186,7 @@ def render_bot_bubble(
     *,
     show_meta: bool = True,
     show_followups: bool = True,
+    welcome: bool = False,
 ) -> None:
     """White answer bubble with source, timestamp and follow-up chips."""
     meta = ""
@@ -192,9 +204,10 @@ def render_bot_bubble(
             updated = f'<span class="chip-date">{esc(message["last_updated"])}</span>'
         meta = f'<div class="ff-meta">{source}{updated}</div>'
 
+    bubble_class = "bubble-bot welcome-bubble" if welcome else "bubble-bot"
     st.markdown(
         f'<div class="ff-row">{avatar(newest)}'
-        f'<div class="bubble-bot"><div>{esc(message["text"])}</div>{meta}</div></div>',
+        f'<div class="{bubble_class}"><div>{esc(message["text"])}</div>{meta}</div></div>',
         unsafe_allow_html=True,
     )
 
@@ -286,24 +299,7 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-if not st.session_state.messages:
-    render_bot_bubble(
-        {
-            "text": "Hi, I’m Fund Buddy. Ask me a facts-only question about an "
-            "HDFC scheme — with one source on every answer."
-        },
-        False,
-        "welcome",
-        show_meta=False,
-        show_followups=False,
-    )
-    with st.container(horizontal=True, wrap=True, gap="small"):
-        for index, question in enumerate(EXAMPLES):
-            if st.button(question, key=f"example_{index}", type="secondary"):
-                st.session_state.pending_question = question
-                st.rerun()
-
-# Scheme chips: small pills, left aligned, no stretched buttons.
+# Scheme chips sit directly under the header, above the chat area.
 with st.container(horizontal=True, wrap=True, gap="small"):
     for label, question in SCHEME_CHIPS.items():
         selected = st.session_state.selected_scheme == label
@@ -315,6 +311,44 @@ with st.container(horizontal=True, wrap=True, gap="small"):
             st.session_state.selected_scheme = label
             st.session_state.pending_question = question
             st.rerun()
+
+if not st.session_state.messages:
+    render_bot_bubble(
+        {
+            "text": f"Hi, I'm Sprout. Ask me facts about {AMC} funds, "
+            "or tap a bubble to start. I don't give advice."
+        },
+        False,
+        "welcome",
+        show_meta=False,
+        show_followups=False,
+        welcome=True,
+    )
+
+    # Example questions are real buttons in the keyed examples container.
+    with st.container(key="examples"):
+        with st.container(key="example1"):
+            if st.button(EXAMPLES[0], key="example_0", type="secondary"):
+                st.session_state.pending_question = EXAMPLES[0]
+                st.rerun()
+        with st.container(horizontal=True, key="example_row2", gap="small"):
+            with st.container(key="example2"):
+                if st.button(EXAMPLES[1], key="example_1", type="secondary"):
+                    st.session_state.pending_question = EXAMPLES[1]
+                    st.rerun()
+            with st.container(key="example3"):
+                if st.button(EXAMPLES[2], key="example_2", type="secondary"):
+                    st.session_state.pending_question = EXAMPLES[2]
+                    st.rerun()
+
+    # Cute arrow above the Send button, empty state only.
+    st.markdown(
+        '<div class="ff-arrow-row">'
+        '<span class="ff-arrow-label">tap a bubble, or type and send!</span>'
+        f"{ARROW_SVG}"
+        "</div>",
+        unsafe_allow_html=True,
+    )
 
 # Chat history.
 for index, message in enumerate(st.session_state.messages):
