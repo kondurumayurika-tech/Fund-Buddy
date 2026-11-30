@@ -360,7 +360,10 @@ div[data-testid="stHorizontalBlock"]:has(button[kind="secondary"])
   color: #3F6B4C; margin-top: 12px;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 640px), (pointer: coarse) {
+  [data-testid="stMainBlockContainer"] [data-testid="stElementContainer"]:has(.ff-row) {
+    width: 100% !important; max-width: 100% !important; min-width: 0 !important;
+  }
   [data-testid="stMainBlockContainer"] {
     width: 100% !important; max-width: 100% !important;
     padding-left: 12px !important; padding-right: 12px !important;

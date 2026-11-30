@@ -20,7 +20,8 @@ def test_welcome_identifies_as_fund_buddy_and_shows_examples() -> None:
 
 
 def test_chat_bubbles_fit_mobile_width() -> None:
-    assert "@media (max-width: 640px)" in CSS
+    assert "@media (max-width: 640px), (pointer: coarse)" in CSS
+    assert ':has(.ff-row)' in CSS
     assert 'padding-left: 12px !important; padding-right: 12px !important;' in CSS
     assert "max-width: calc(100% - 36px)" in CSS
     assert "flex: 1 1 0;" in CSS
