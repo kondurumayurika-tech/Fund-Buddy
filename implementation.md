@@ -513,7 +513,7 @@ exercising the real retrieval, guardrails and citation validation.
 - [x] Clean-clone path documented with two pip commands + one pipeline command.
 - [x] `python -m scripts.demo` shows all five stages with real artifacts.
 - [x] Limitations stated plainly (no overclaiming).
-- [x] `pytest` → 65 passed, 5 skipped; `ruff check .` → clean.
+- [x] `pytest` → 66 passed, 5 skipped; `ruff check .` → clean.
 - [x] GitHub upload — **published to `kondurumayurika-tech/Fund-Buddy` on `main`**.
 - [ ] Public app URL — **pending Streamlit Community Cloud deployment**.
 

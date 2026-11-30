@@ -4,6 +4,8 @@ from pathlib import Path
 
 from streamlit.testing.v1 import AppTest
 
+from ui_styles import CSS
+
 ROOT = Path(__file__).resolve().parent.parent
 
 
@@ -15,6 +17,13 @@ def test_welcome_identifies_as_fund_buddy_and_shows_examples() -> None:
     assert "Facts-only. No investment advice." in rendered_markdown
     assert "HDFC Large Cap Fund" in app.button(key="example_0").label
     assert "HDFC ELSS Tax Saver Fund" in app.button(key="example_1").label
+
+
+def test_chat_bubbles_fit_mobile_width() -> None:
+    assert "@media (max-width: 640px)" in CSS
+    assert "max-width: calc(100% - 38px)" in CSS
+    assert ".ff-row { gap: 10px; }" in CSS
+    assert "box-sizing: border-box; min-width: 0; overflow-wrap: anywhere;" in CSS
 
 
 def test_pii_question_is_not_saved_in_streamlit_session() -> None:

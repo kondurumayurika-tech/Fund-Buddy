@@ -126,7 +126,10 @@ html, body, [data-testid="stAppViewContainer"] {
 }
 
 /* ---------- Bubbles ---------- */
-.ff-row { display: flex; align-items: flex-end; gap: 10px; margin: 12px 0; }
+.ff-row {
+  display: flex; align-items: flex-end; gap: 10px; margin: 12px 0;
+  width: 100%; min-width: 0; box-sizing: border-box;
+}
 .ff-user-row { justify-content: flex-end; }
 .ff-avatar { width: 36px; height: 36px; display: block; flex: 0 0 auto; }
 .ff-avatar.bob { animation: sprout-bob 2.4s ease-in-out infinite; }
@@ -163,6 +166,9 @@ html, body, [data-testid="stAppViewContainer"] {
   background: #EDEFEA; color: #3A3F36;
   border-radius: 22px 22px 22px 6px;
   padding: 16px 20px; max-width: 700px;
+}
+.bubble-bot, .bubble-user, .bubble-refusal, .bubble-notfound {
+  box-sizing: border-box; min-width: 0; overflow-wrap: anywhere;
 }
 
 .ff-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
@@ -356,7 +362,13 @@ div[data-testid="stHorizontalBlock"]:has(button[kind="secondary"])
 
 @media (max-width: 640px) {
   .ff-header h1 { font-size: 24px; }
-  .bubble-bot, .bubble-refusal, .bubble-notfound { max-width: 88%; }
+  .ff-avatar { width: 28px; height: 28px; }
+  .ff-row { gap: 10px; }
+  .ff-row:not(.ff-user-row) > .bubble-bot,
+  .ff-row:not(.ff-user-row) > .bubble-refusal,
+  .ff-row:not(.ff-user-row) > .bubble-notfound {
+    max-width: calc(100% - 38px);
+  }
   .bubble-user { max-width: 88%; }
   div[data-testid="stHorizontalBlock"]:has(button[kind="tertiary"]) {
     margin-left: 0;

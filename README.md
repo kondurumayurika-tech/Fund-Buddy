@@ -180,7 +180,7 @@ See `implementation.md` for tasks, gates and estimates.
 | `python -m ingest.inspect "<term>"` | Keyword search across sections |
 | `python -m eval.run_eval` | Golden-set metrics + dated `eval/results/*.json` |
 | `python -m scripts.demo` | Stage-by-stage walkthrough with real data |
-| `pytest` | Offline tests (latest: 65 passed, 5 skipped) |
+| `pytest` | Offline tests (latest: 66 passed, 5 skipped) |
 | `RUN_MODEL_TESTS=1 pytest` | Include live index/model integration tests |
 | `ruff check .` | Lint |
 
