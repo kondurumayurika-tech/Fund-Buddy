@@ -25,8 +25,8 @@ def test_chat_bubbles_fit_mobile_width() -> None:
     assert 'padding-left: 12px !important; padding-right: 12px !important;' in CSS
     assert "max-width: calc(100% - 36px)" in CSS
     assert "flex: 1 1 0;" in CSS
-    assert ".ff-row.ff-user-row { justify-content: flex-start; }" in CSS
-    assert "max-width: 100%;" in CSS
+    assert "width: calc(100vw - 32px) !important;" in CSS
+    assert "max-width: 88%;" in CSS
     assert ".ff-row { width: 100%; max-width: 100%; min-width: 0; gap: 8px; }" in CSS
     assert "box-sizing: border-box; min-width: 0; overflow-wrap: anywhere;" in CSS
 

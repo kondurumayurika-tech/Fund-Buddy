@@ -383,12 +383,16 @@ div[data-testid="stHorizontalBlock"]:has(button[kind="secondary"])
     width: 0;
     max-width: calc(100% - 36px);
   }
-  /* Keep user bubbles inside the narrow row even if Streamlit's parent shrinks. */
-  .ff-row.ff-user-row { justify-content: flex-start; }
+  /* Give user rows a viewport-based width; Streamlit can shrink their parent. */
+  .ff-row.ff-user-row {
+    width: calc(100vw - 32px) !important;
+    max-width: calc(100vw - 32px) !important;
+    justify-content: flex-end;
+  }
   .ff-row.ff-user-row > .bubble-user {
-    margin-left: 0;
+    margin-left: auto;
     margin-right: 0;
-    max-width: 100%;
+    max-width: 88%;
   }
   div[data-testid="stHorizontalBlock"]:has(button[kind="tertiary"]) {
     margin-left: 0;
