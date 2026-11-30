@@ -16,8 +16,9 @@ Retrieval → Generation** — is visible and demoable on its own.
 
 ## Hosted Streamlit UI (Fund Buddy)
 
-**Live app:** Not deployed yet. GitHub repository and Streamlit Community Cloud
-deployment are the remaining release steps.
+**Live app:** Not deployed yet. The source is published at
+[kondurumayurika-tech/Fund-Buddy](https://github.com/kondurumayurika-tech/Fund-Buddy);
+Streamlit Community Cloud deployment is the remaining release step.
 
 Fund Buddy is the public chat UI at `streamlit_app.py`. Viewers open the link in a
 browser; they do not need GitHub, Python, or an API key. It is **facts-only. No
@@ -144,7 +145,7 @@ artifacts/chroma/        persistent vector store (git-ignored)
 | 6 | API | ✅ done (live chat needs key) |
 | 7 | UI | ✅ Streamlit + FastAPI interfaces; Lighthouse still unmeasured |
 | 8 | Evaluation | ✅ quality checks pass offline; latest p95 latency is over target; live generation unverified |
-| 9 | Demo + docs + release | ⚠️ docs/demo ready; GitHub upload and hosting pending |
+| 9 | Demo + docs + release | ⚠️ GitHub published; hosting and live smoke check pending |
 
 See `implementation.md` for tasks, gates and estimates.
 

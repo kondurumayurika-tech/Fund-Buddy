@@ -506,7 +506,7 @@ exercising the real retrieval, guardrails and citation validation.
 | 9.3 | Screenshots | ⬜ not captured (no browser screenshot step in this environment) |
 | 9.4 | Limitations section ✅ | 5 pages, HDFC only, no advice, no PII, no live key |
 | 9.5 | Runbook ✅ | Re-ingest, rotate Groq key, rebuild index |
-| 9.6 | GitHub repository | ⬜ no destination repository configured |
+| 9.6 | GitHub repository ✅ | Published: `https://github.com/kondurumayurika-tech/Fund-Buddy` |
 | 9.7 | Streamlit Community Cloud deploy | ⬜ not deployed; live URL unavailable |
 
 ### Acceptance criteria
@@ -514,7 +514,8 @@ exercising the real retrieval, guardrails and citation validation.
 - [x] `python -m scripts.demo` shows all five stages with real artifacts.
 - [x] Limitations stated plainly (no overclaiming).
 - [x] `pytest` → 64 passed, 5 skipped; `ruff check .` → clean.
-- [ ] GitHub upload and public app URL — **pending repository and hosting setup**.
+- [x] GitHub upload — **published to `kondurumayurika-tech/Fund-Buddy` on `main`**.
+- [ ] Public app URL — **pending Streamlit Community Cloud deployment**.
 
 **Demo:** `python -m scripts.demo` prints document facts, chunk/vector counts,
 top retrieval hits and one answer with its source.
@@ -534,22 +535,21 @@ top retrieval hits and one answer with its source.
 | 6 | 6.1–6.8 ✅ | API contract | health/chat/corpus/UI served |
 | 7 | 7.1–7.10 ✅ | usable UI + states | static checks pass |
 | 8 | 8.1–8.5 ✅; 8.6 ⚠️; live checks ⬜ | offline evaluation | 100% quality metrics; p95 411 ms; live behavior unverified |
-| 9 | 9.1–9.5 ✅; 9.6–9.7 ⬜ | clone-to-run + publish | docs/demo ready; GitHub and hosting pending |
+| 9 | 9.1–9.6 ✅; 9.7 ⬜ | clone-to-run + publish | GitHub published; Streamlit hosting pending |
 
-The RAG pipeline and both local interfaces are implemented. Release work remains:
-configure a GitHub repository, deploy the Streamlit app, add its Groq secret,
-and smoke-check a live response. The saved evaluation uses a fake generator and
-does not validate current source facts or live model behavior.
+The RAG pipeline and both local interfaces are implemented. The source is
+published to GitHub. Release work remains: deploy the Streamlit app, add its
+Groq secret, and smoke-check a live response. The saved evaluation uses a fake
+generator and does not validate current source facts or live model behavior.
 
 ---
 
 ## Immediate next action
 
-1. Run the targeted PII/session and source-timestamp regression checks.
-2. Create/connect the GitHub repository and push this project.
-3. Deploy `streamlit_app.py` on Streamlit Community Cloud and add `GROQ_API_KEY`
-   in app secrets without committing it.
-4. Run a live answer smoke check and capture UI screenshots.
+1. Create the app at Streamlit Community Cloud from repo `kondurumayurika-tech/Fund-Buddy`,
+   branch `main`, entrypoint `streamlit_app.py`.
+2. Add `GROQ_API_KEY` in the app's Secrets setting; do not add `.env` to GitHub.
+3. Watch the deployment logs, run a live answer smoke check, and capture UI screenshots.
 
 ---
 
