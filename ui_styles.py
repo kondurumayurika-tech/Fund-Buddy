@@ -250,11 +250,11 @@ div[data-testid="stHorizontalBlock"]:has(button[kind="secondary"])
   font-size: 14px !important;
 }
 
-/* Empty-state example bubbles appear together, then fade away over five seconds. */
+/* Empty-state example bubbles appear together, stay for 10 seconds, then fade. */
 [data-testid="stMainBlockContainer"] .st-key-examples {
   width: 100%; height: 52px; margin: 8px 0 6px;
   flex: none !important;
-  animation: example-slot 5.5s ease-in-out both;
+  animation: example-slot 15.5s ease-in-out both;
 }
 [data-testid="stMainBlockContainer"] .st-key-examples [data-testid="stHorizontalBlock"] {
   width: 100%; flex-wrap: wrap; align-items: center;
@@ -294,7 +294,8 @@ div[data-testid="stHorizontalBlock"]:has(button[kind="secondary"])
 /* All example buttons share one appearance and fade timing. */
 @keyframes example-slot {
   0% { opacity: 0; visibility: hidden; }
-  9% { opacity: 1; visibility: visible; }
+  3.2% { opacity: 1; visibility: visible; }
+  67.7% { opacity: 1; visibility: visible; }
   100% { opacity: 0; visibility: hidden; }
 }
 /* Arrow that points at Send, empty state only. */
