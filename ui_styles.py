@@ -250,9 +250,10 @@ div[data-testid="stHorizontalBlock"]:has(button[kind="secondary"])
   font-size: 14px !important;
 }
 
-/* Empty-state example bubbles: one at a time for ~10s, then it fades away. */
+/* Empty-state example bubbles appear together, then fade away over five seconds. */
 [data-testid="stMainBlockContainer"] .st-key-examples {
-  position: relative; height: 52px; margin: 8px 0 6px;
+  position: relative; height: auto; margin: 8px 0 6px;
+  display: flex; flex-direction: column; gap: 8px;
   flex: none !important;
 }
 [data-testid="stMainBlockContainer"] .st-key-examples button {
@@ -283,42 +284,30 @@ div[data-testid="stHorizontalBlock"]:has(button[kind="secondary"])
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-6px); }
 }
-/* Each wrapper owns one 10s slot, then hides until the chat resets. */
+/* All example groups share one appearance and fade timing. */
 [data-testid="stMainBlockContainer"] .st-key-examples .st-key-example1 {
-  animation: example-slot 30s linear both;
+  animation: example-slot 5.5s ease-in-out both;
 }
-[data-testid="stMainBlockContainer"] .st-key-examples .st-key-example2 {
-  animation: example-slot 30s linear 10s both;
-}
-[data-testid="stMainBlockContainer"] .st-key-examples .st-key-example3 {
-  animation: example-slot 30s linear 20s both;
+[data-testid="stMainBlockContainer"] .st-key-examples .st-key-example_row2 {
+  animation: example-slot 5.5s ease-in-out both;
 }
 @keyframes example-slot {
-  0%   { opacity: 0; visibility: hidden; }
-  2%   { opacity: 1; visibility: visible; }
-  30%  { opacity: 1; visibility: visible; }
-  34%  { opacity: 0; visibility: hidden; }
+  0% { opacity: 0; visibility: hidden; }
+  9% { opacity: 1; visibility: visible; }
   100% { opacity: 0; visibility: hidden; }
 }
-/* All three share one spot near the arrow's start, just above Send. */
 [data-testid="stMainBlockContainer"] .st-key-examples .st-key-example1,
 [data-testid="stMainBlockContainer"] .st-key-examples .st-key-example_row2 {
-  position: absolute; right: 86px; bottom: -16px; margin: 0;
-  width: max-content !important; max-width: none !important; flex: none !important;
+  position: relative; right: auto; bottom: auto; margin: 0;
+  width: 100% !important; max-width: 100% !important; flex: none !important;
 }
-[data-testid="stMainBlockContainer"] .st-key-examples .st-key-example2,
-[data-testid="stMainBlockContainer"] .st-key-examples .st-key-example3 {
-  position: absolute; right: 0; bottom: -16px; margin: 0;
-  width: max-content !important; max-width: none !important; flex: none !important;
-}
+[data-testid="stMainBlockContainer"] .st-key-examples .st-key-example_row2
+  [data-testid="stHorizontalBlock"] { flex-wrap: wrap; gap: 8px; }
 [data-testid="stMainBlockContainer"] .st-key-examples .st-key-example1 button {
   margin-left: 0; animation-delay: .2s, 1s;
 }
-[data-testid="stMainBlockContainer"] .st-key-examples .st-key-example2 button {
-  margin-left: 0; animation-delay: 10.2s, 11s;
-}
-[data-testid="stMainBlockContainer"] .st-key-examples .st-key-example3 button {
-  margin-left: 0; animation-delay: 20.2s, 21s;
+[data-testid="stMainBlockContainer"] .st-key-examples .st-key-example_row2 button {
+  margin-left: 0; animation-delay: .2s, 1s;
 }
 
 /* Arrow that points at Send, empty state only. */

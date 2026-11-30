@@ -31,6 +31,14 @@ def test_chat_bubbles_fit_mobile_width() -> None:
     assert "box-sizing: border-box; min-width: 0; overflow-wrap: anywhere;" in CSS
 
 
+def test_example_bubbles_appear_together_and_fade_over_five_seconds() -> None:
+    assert "animation: example-slot 5.5s ease-in-out both;" in CSS
+    assert "example-slot 30s" not in CSS
+    assert "animation-delay: 10.2s" not in CSS
+    assert "animation-delay: 20.2s" not in CSS
+    assert "100% { opacity: 0; visibility: hidden; }" in CSS
+
+
 def test_pii_question_is_not_saved_in_streamlit_session() -> None:
     secret = "ABCDE1234F"
     app = AppTest.from_file(str(ROOT / "streamlit_app.py")).run()

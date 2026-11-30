@@ -375,7 +375,7 @@ if not st.session_state.messages:
             if st.button(EXAMPLE_LABELS[0], key="example_0", type="secondary"):
                 st.session_state.pending_question = EXAMPLES[0]
                 st.rerun()
-        with st.container(horizontal=True, key="example_row2", gap="small"):
+        with st.container(horizontal=True, wrap=True, key="example_row2", gap="small"):
             with st.container(key="example2"):
                 if st.button(EXAMPLE_LABELS[1], key="example_1", type="secondary"):
                     st.session_state.pending_question = EXAMPLES[1]
