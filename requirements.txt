@@ -2,7 +2,7 @@
 streamlit==1.67.0
 httpx==0.29.0
 beautifulsoup4==4.15.0
-lxml==5.4.0
+lxml==6.2.0
 PyYAML==6.0.4
 python-dotenv==1.2.4
 fastapi==0.165.0

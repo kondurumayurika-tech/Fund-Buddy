@@ -53,6 +53,9 @@ Never commit `.env`, `.streamlit/secrets.toml`, or any API key. The example file
 
 ### Hosting fallbacks (only if the deploy log needs them)
 
+- The current deployment uses Python 3.14. `lxml==6.2.0` is pinned because it
+  provides a Linux wheel for that runtime; older `lxml` pins may fall back to a
+  source build that needs system `libxml2` and `libxslt` development packages.
 - If the build runs out of memory during the large `torch` download, put `torch`
   at the top of `requirements.txt` with
   `--extra-index-url https://download.pytorch.org/whl/cpu`. Do not add this now.
