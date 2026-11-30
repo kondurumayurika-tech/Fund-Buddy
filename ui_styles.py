@@ -361,13 +361,24 @@ div[data-testid="stHorizontalBlock"]:has(button[kind="secondary"])
 }
 
 @media (max-width: 640px) {
+  [data-testid="stMainBlockContainer"] {
+    width: 100% !important; max-width: 100% !important;
+    padding-left: 12px !important; padding-right: 12px !important;
+    box-sizing: border-box !important;
+  }
+  [data-testid="stMainBlockContainer"] .stMarkdown,
+  [data-testid="stMainBlockContainer"] .stMarkdownContainer {
+    width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box;
+  }
   .ff-header h1 { font-size: 24px; }
   .ff-avatar { width: 28px; height: 28px; }
-  .ff-row { gap: 10px; }
+  .ff-row { width: 100%; max-width: 100%; min-width: 0; gap: 8px; }
   .ff-row:not(.ff-user-row) > .bubble-bot,
   .ff-row:not(.ff-user-row) > .bubble-refusal,
   .ff-row:not(.ff-user-row) > .bubble-notfound {
-    max-width: calc(100% - 38px);
+    flex: 1 1 0;
+    width: 0;
+    max-width: calc(100% - 36px);
   }
   .bubble-user { max-width: 88%; }
   div[data-testid="stHorizontalBlock"]:has(button[kind="tertiary"]) {
