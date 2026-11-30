@@ -355,8 +355,11 @@ with st.container(horizontal=True, wrap=True, gap="small"):
 if not st.session_state.messages:
     render_bot_bubble(
         {
-            "text": f"Hi, I'm Sprout. Ask me facts about {AMC} funds, "
-            "or tap a bubble to start. I don't give advice."
+            "text": (
+                f"Hi, I'm your Fund Buddy. I can help with facts about {AMC} schemes, "
+                "like expense ratios, minimum SIPs, and exit loads. I don't give "
+                "investment advice."
+            )
         },
         False,
         "welcome",

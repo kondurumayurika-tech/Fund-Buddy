@@ -16,9 +16,10 @@ Retrieval → Generation** — is visible and demoable on its own.
 
 ## Hosted Streamlit UI (Fund Buddy)
 
-**Live app:** Not deployed yet. The source is published at
-[kondurumayurika-tech/Fund-Buddy](https://github.com/kondurumayurika-tech/Fund-Buddy);
-Streamlit Community Cloud deployment is the remaining release step.
+**Live app:** [fund-buddy.streamlit.app](https://fund-buddy.streamlit.app/)
+
+The source is published at
+[kondurumayurika-tech/Fund-Buddy](https://github.com/kondurumayurika-tech/Fund-Buddy).
 
 Fund Buddy is the public chat UI at `streamlit_app.py`. Viewers open the link in a
 browser; they do not need GitHub, Python, or an API key. It is **facts-only. No
@@ -179,7 +180,7 @@ See `implementation.md` for tasks, gates and estimates.
 | `python -m ingest.inspect "<term>"` | Keyword search across sections |
 | `python -m eval.run_eval` | Golden-set metrics + dated `eval/results/*.json` |
 | `python -m scripts.demo` | Stage-by-stage walkthrough with real data |
-| `pytest` | Offline tests (latest: 64 passed, 5 skipped) |
+| `pytest` | Offline tests (latest: 65 passed, 5 skipped) |
 | `RUN_MODEL_TESTS=1 pytest` | Include live index/model integration tests |
 | `ruff check .` | Lint |
 

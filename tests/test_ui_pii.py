@@ -7,6 +7,16 @@ from streamlit.testing.v1 import AppTest
 ROOT = Path(__file__).resolve().parent.parent
 
 
+def test_welcome_identifies_as_fund_buddy_and_shows_examples() -> None:
+    app = AppTest.from_file(str(ROOT / "streamlit_app.py")).run()
+    rendered_markdown = "\n".join(element.value for element in app.markdown)
+
+    assert "Hi, I&#x27;m your Fund Buddy." in rendered_markdown
+    assert "Facts-only. No investment advice." in rendered_markdown
+    assert "HDFC Large Cap Fund" in app.button(key="example_0").label
+    assert "HDFC ELSS Tax Saver Fund" in app.button(key="example_1").label
+
+
 def test_pii_question_is_not_saved_in_streamlit_session() -> None:
     secret = "ABCDE1234F"
     app = AppTest.from_file(str(ROOT / "streamlit_app.py")).run()
