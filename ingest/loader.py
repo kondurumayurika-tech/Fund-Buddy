@@ -149,7 +149,15 @@ class Document:
 
 def fetch_html(url: str, dest: Path, *, force: bool = False, timeout: float = 20.0) -> str:
     """Return page HTML, using the on-disk cache unless ``force`` is set."""
+    fetched_at_path = dest.with_suffix(dest.suffix + ".fetched_at")
     if dest.exists() and not force:
+        if not fetched_at_path.exists():
+            # Older caches did not persist their fetch time. Preserve their
+            # cache-file time instead of claiming they were freshly fetched.
+            cached_at = datetime.fromtimestamp(dest.stat().st_mtime, UTC)
+            fetched_at_path.write_text(
+                cached_at.isoformat(timespec="seconds"), encoding="utf-8"
+            )
         log.info("cache hit   %s", dest.name)
         return dest.read_text(encoding="utf-8")
 
@@ -163,6 +171,9 @@ def fetch_html(url: str, dest: Path, *, force: bool = False, timeout: float = 20
                 response = client.get(url)
                 response.raise_for_status()
                 dest.write_text(response.text, encoding="utf-8")
+                fetched_at_path.write_text(
+                    datetime.now(UTC).isoformat(timespec="seconds"), encoding="utf-8"
+                )
                 log.info("fetched     %s (%d bytes)", dest.name, len(response.text))
                 return response.text
             except Exception as exc:  # noqa: BLE001 - retry any transport/HTTP error
@@ -539,7 +550,7 @@ def _labels_for(facts: dict[str, str], label_config: dict) -> dict[str, str]:
 
 
 def parse_document(html: str, entry: dict, *, label_config: dict | None = None,
-                   overrides: dict | None = None) -> Document:
+                   overrides: dict | None = None, fetched_at: str | None = None) -> Document:
     label_config = label_config or load_label_map()
     overrides = overrides or {}
 
@@ -576,7 +587,7 @@ def parse_document(html: str, entry: dict, *, label_config: dict | None = None,
         scheme=entry["scheme"],
         plan=entry.get("plan"),
         category=entry["category"],
-        fetched_at=datetime.now(UTC).isoformat(timespec="seconds"),
+        fetched_at=fetched_at or datetime.now(UTC).isoformat(timespec="seconds"),
         char_count=char_count,
         facts=facts,
         sections=sections,
@@ -619,7 +630,15 @@ def load_corpus(*, force: bool = False) -> list[Document]:
     for entry in entries:
         destination = RAW_DIR / f"{entry['id']}.html"
         html = fetch_html(entry["url"], destination, force=force)
-        document = parse_document(html, entry, label_config=label_config, overrides=overrides)
+        fetched_at_path = destination.with_suffix(destination.suffix + ".fetched_at")
+        fetched_at = fetched_at_path.read_text(encoding="utf-8").strip()
+        document = parse_document(
+            html,
+            entry,
+            label_config=label_config,
+            overrides=overrides,
+            fetched_at=fetched_at,
+        )
         assert_facts(document, label_config)
         documents.append(document)
 

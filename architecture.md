@@ -2,7 +2,7 @@
 
 **Project:** BuildHour - Nov 2
 **Scope:** Facts-only FAQ assistant over 5 Groww pages for HDFC Mutual Fund
-**Status:** Design (pre-implementation)
+**Status:** Implemented prototype; deployment and live Groq verification remain open
 
 ---
 
@@ -60,13 +60,13 @@ Groww back end. The URL list is a config constant, not a discovery step.
 
 ```
 ┌──────────────────────────────────────────────────────────────────────┐
-│                  UI (static HTML / CSS / JS, served by FastAPI)       │
+│       UI (Streamlit Fund Buddy; optional static FastAPI chat UI)      │
 │   welcome + 3 sample questions · chat transcript · composer at bottom │
 │   disclaimer: "Facts-only. No investment advice."                    │
 └───────────────────────────────┬──────────────────────────────────────┘
                                 │ POST /api/chat  { question }
 ┌───────────────────────────────▼──────────────────────────────────────┐
-│                          API layer (FastAPI)                         │
+│          App/API layer (Streamlit UI + optional FastAPI API)          │
 │  1. guardrails (PII strip, advice-intent check, scope check)         │
 │  2. RETRIEVAL   -> top-k chunks + metadata                           │
 │  3. GENERATION  -> Groq qwen/qwen3.8-27b, grounded prompt            │
@@ -269,7 +269,8 @@ raw PII, no full transcripts.
 
 ## 12. UI
 
-**Module:** `web/` (static `index.html`, `styles.css`, `app.js`, no build step)
+**Modules:** `streamlit_app.py` + `ui_styles.py` (hosted Fund Buddy) and
+`web/` (optional static `index.html`, `styles.css`, `app.js` served by FastAPI)
 
 - **Layout:** Claude/ChatGPT-like — transcript scrolls above, composer pinned to
   the bottom, max-width content column.
@@ -321,7 +322,9 @@ raw PII, no full transcripts.
 ├── api/
 │   ├── main.py                 # FastAPI app + static mount
 │   └── guardrails.py           # PII / advice / performance / scope
-├── web/                        # static chat UI (HTML/CSS/JS)
+├── streamlit_app.py            # Fund Buddy hosted chat UI
+├── ui_styles.py                # Streamlit visual system
+├── web/                        # optional static chat UI (HTML/CSS/JS)
 ├── eval/
 │   ├── questions.jsonl         # 30 factual + 6 refusal + 3 PII
 │   ├── run_eval.py             # golden-set runner

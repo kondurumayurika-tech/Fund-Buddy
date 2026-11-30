@@ -16,7 +16,8 @@ Retrieval → Generation** — is visible and demoable on its own.
 
 ## Hosted Streamlit UI (Fund Buddy)
 
-**Live app:** [LIVE LINK HERE]
+**Live app:** Not deployed yet. GitHub repository and Streamlit Community Cloud
+deployment are the remaining release steps.
 
 Fund Buddy is the public chat UI at `streamlit_app.py`. Viewers open the link in a
 browser; they do not need GitHub, Python, or an API key. It is **facts-only. No
@@ -43,7 +44,8 @@ Never commit `.env`, `.streamlit/secrets.toml`, or any API key. The example file
 
 ### Known limits
 
-- Answers reflect the date of the last ingestion, shown on each source chip.
+- Answers reflect the last time each source HTML page was fetched. Cached HTML
+  keeps its original fetch date across re-ingestion.
 - Free Streamlit apps sleep when idle; the first visit after that is slow.
 - The first cloud boot is also slow because the embedding model downloads.
 - Advice, PII, performance and unknown questions are refused or shown as not found.
@@ -138,11 +140,11 @@ artifacts/chroma/        persistent vector store (git-ignored)
 | 2 | Chunking | ✅ done |
 | 3 | Embedding + index | ✅ done |
 | 4 | Retrieval | ✅ done |
-| 5 | Generation + guardrails | ✅ done (needs key for live answers) |
+| 5 | Generation + guardrails | ✅ implemented; live Groq call still needs a key and smoke check |
 | 6 | API | ✅ done (live chat needs key) |
-| 7 | UI | ✅ done |
-| 8 | Evaluation | ✅ done |
-| 9 | Demo + docs | ✅ done |
+| 7 | UI | ✅ Streamlit + FastAPI interfaces; Lighthouse still unmeasured |
+| 8 | Evaluation | ✅ quality checks pass offline; latest p95 latency is over target; live generation unverified |
+| 9 | Demo + docs + release | ⚠️ docs/demo ready; GitHub upload and hosting pending |
 
 See `implementation.md` for tasks, gates and estimates.
 
@@ -173,7 +175,7 @@ See `implementation.md` for tasks, gates and estimates.
 | `python -m ingest.inspect "<term>"` | Keyword search across sections |
 | `python -m eval.run_eval` | Golden-set metrics + dated `eval/results/*.json` |
 | `python -m scripts.demo` | Stage-by-stage walkthrough with real data |
-| `pytest` | Offline tests (60 passed, 5 skipped) |
+| `pytest` | Offline tests (latest: 64 passed, 5 skipped) |
 | `RUN_MODEL_TESTS=1 pytest` | Include live index/model integration tests |
 | `ruff check .` | Lint |
 
@@ -189,10 +191,15 @@ See `implementation.md` for tasks, gates and estimates.
 - **No advice, returns or calculations.** Performance data is stripped at the
   loader and blocked again by generation guardrails.
 - **No PII.** PAN, Aadhaar, account numbers, OTPs, emails and phones are rejected
-  before logging or model calls.
-- **Live Groq call not exercised here.** No `GROQ_API_KEY` was present, so the
-  client was tested with a fake. The configured model can be changed with
-  `GROQ_MODEL` in `.env`.
+  before chat history, logging, or model calls.
+- **Live Groq call not exercised in the saved evaluation.** `eval/run_eval.py`
+  uses a deterministic fake generator; configure `GROQ_API_KEY` and run a live
+  smoke check before relying on hosted answers. The model can be changed with
+  `GROQ_MODEL` in `.env` or Streamlit secrets.
+- **Hosting is pending.** No live app URL or connected deployment is configured.
+- The latest offline report (`eval/results/2026-11-30.json`) has 100% retrieval,
+  citation, sentence, and refusal metrics, with 0 PII leaks and performance
+  claims. Its p95 latency is 411 ms, above the 300 ms target.
 
 ---
 

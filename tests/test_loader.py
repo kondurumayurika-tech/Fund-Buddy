@@ -15,6 +15,7 @@ from ingest.loader import (
     Document,
     _table_to_text,
     assert_facts,
+    fetch_html,
     load_label_map,
     parse_document,
 )
@@ -57,6 +58,19 @@ def test_corpus_is_frozen_to_five_pages() -> None:
 def test_no_duplicate_urls() -> None:
     urls = [entry["url"] for entry in corpus()]
     assert len(urls) == len(set(urls))
+
+
+def test_cached_html_keeps_its_original_fetch_timestamp(tmp_path) -> None:
+    cached_html = tmp_path / "page.html"
+    cached_html.write_text("<html>cached</html>", encoding="utf-8")
+
+    assert fetch_html("https://example.test/page", cached_html) == "<html>cached</html>"
+    timestamp_path = cached_html.with_suffix(".html.fetched_at")
+    recorded_timestamp = timestamp_path.read_text(encoding="utf-8")
+
+    cached_html.write_text("<html>still cached</html>", encoding="utf-8")
+    assert fetch_html("https://example.test/page", cached_html) == "<html>still cached</html>"
+    assert timestamp_path.read_text(encoding="utf-8") == recorded_timestamp
 
 
 def test_table_is_flattened_to_label_value() -> None:

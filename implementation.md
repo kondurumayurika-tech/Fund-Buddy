@@ -6,9 +6,9 @@ ends with a runnable artifact, a demo command, and measurable acceptance
 criteria — so the pipeline can be shown stage by stage instead of as one
 opaque call.
 
-**Environment:** Windows 10/11, PowerShell, Python 3.12. Node is not installed,
-so the UI is a static HTML/CSS/JS page served by FastAPI rather than Next.js
-(same layout, no extra runtime).
+**Environment:** Windows 10/11, PowerShell, Python 3.12. The project has a
+Streamlit Fund Buddy UI for local/hosted use and retains FastAPI plus a static
+HTML/CSS/JS UI as an alternate interface.
 
 ---
 
@@ -21,18 +21,18 @@ so the UI is a static HTML/CSS/JS page served by FastAPI rather than Next.js
 | 2 | Chunking | ✅ done |
 | 3 | Embedding + Chroma index | ✅ done |
 | 4 | Retrieval | ✅ done |
-| 5 | Generation + guardrails | ✅ done (live call needs key) |
+| 5 | Generation + guardrails | ✅ implemented; live call/key not verified |
 | 6 | API | ✅ done (live chat needs key) |
 | 7 | UI | ✅ done |
-| 8 | Evaluation + hardening | ✅ done |
-| 9 | Demo + docs | ✅ done |
+| 8 | Evaluation + hardening | ✅ offline baseline; live generation and Lighthouse remain open |
+| 9 | Demo + docs + release | ⚠️ docs/demo ready; GitHub upload and hosting pending |
 
 ### What exists today
 
 ```
 config/corpus.yaml       5 allowlisted URLs + metadata
 ingest/loader.py         Stage 1: fetch (cached) + parse + documents.jsonl
-ingest/pipeline.py       orchestrator (stage 1 wired, 2-4 stubbed)
+ingest/pipeline.py       orchestrator for loading, chunking, embedding, indexing
 ingest/inspect.py        corpus outline / keyword search
 ingest/chunker.py        Stage 2: heading-first chunks + metadata
 requirements.txt         runtime deps
@@ -44,6 +44,8 @@ README.md                quick start, layout, commands
 artifacts/raw/*.html              cached HTML for all 5 pages
 artifacts/processed/documents.jsonl
 artifacts/processed/chunks.jsonl
+streamlit_app.py         Fund Buddy hosted UI
+ui_styles.py             Streamlit visual system
 ```
 
 Verified run: all 5 pages fetched (251 KB – 508 KB each), documents written.
@@ -439,8 +441,8 @@ ID is unavailable on Groq, change `GROQ_MODEL` in `.env` without touching code.
 | 7.9 | Accessibility ✅ | `aria-live` on transcript, keyboard chips, visible focus |
 | 7.10 | Footer ✅ | "Facts-only. No investment advice." always visible |
 
-**Files:** `web/index.html`, `web/styles.css`, `web/app.js`
-(no build step — served directly by FastAPI)
+**Files:** `streamlit_app.py`, `ui_styles.py`, plus the retained
+`web/index.html`, `web/styles.css`, and `web/app.js` served by FastAPI.
 
 ### Acceptance criteria
 - [ ] Lighthouse accessibility ≥ 90 — **not measured** (Node/Lighthouse is not
@@ -451,9 +453,11 @@ ID is unavailable on Groq, change `GROQ_MODEL` in `.env` without touching code.
 - [x] Responsive breakpoints defined for 375 px and small screens.
 - [x] Disclaimer visible without scrolling (sticky bottom bar).
 - [x] Static assets served by FastAPI; `pytest` covers all UI states.
+- [x] Streamlit Fund Buddy UI provides the hosted-app entry point.
+- [x] PII prompts are rejected before being placed in Streamlit chat history.
 
-**Demo:** `uvicorn api.main:app --reload --port 8000`, open `http://localhost:8000`,
-click a chip, then ask a refused question.
+**Demo:** `streamlit run streamlit_app.py` for Fund Buddy, or
+`uvicorn api.main:app --reload --port 8000` for the FastAPI/static UI.
 
 ---
 
@@ -468,8 +472,8 @@ click a chip, then ask a refused question.
 | 8.2 | Runner ✅ | `eval/run_eval.py` → per-question pass/fail + summary |
 | 8.3 | Metrics ✅ | retrieval hit@6, citation accuracy, sentence count, refusal precision |
 | 8.4 | Tuning ✅ | `config/retrieval.yaml` holds the knobs; defaults passed all gates |
-| 8.5 | Regression log ✅ | `eval/results/2026-11-29.json` |
-| 8.6 | Latency pass ✅ | p50 139 ms / p95 163 ms with warm model |
+| 8.5 | Regression log ✅ | `eval/results/2026-11-30.json` |
+| 8.6 | Offline harness latency ⚠️ | latest p50 105.8 ms / p95 411 ms; fake generator, not live Groq |
 
 **Command:** `python -m eval.run_eval`
 
@@ -478,8 +482,10 @@ click a chip, then ask a refused question.
 - [x] Retrieval hit@6 ≥ 90% → **100%**.
 - [x] Refusal precision ≥ 90% → **100%**.
 - [x] 0 performance claims, 0 PII leaks.
-- [x] Results written as dated JSON (`eval/results/2026-11-29.json`).
-- [x] Latency p95 < 300 ms → **163 ms**.
+- [x] Results written as dated JSON (`eval/results/2026-11-30.json`).
+- [ ] Latest offline harness latency p95 < 300 ms → **411 ms** (target missed; not live-model latency).
+- [ ] Live Groq answer and citation smoke check — **not run**.
+- [ ] Lighthouse accessibility score — **not measured**.
 
 **Demo:** `python -m eval.run_eval` prints all metrics and the saved result path.
 
@@ -500,12 +506,15 @@ exercising the real retrieval, guardrails and citation validation.
 | 9.3 | Screenshots | ⬜ not captured (no browser screenshot step in this environment) |
 | 9.4 | Limitations section ✅ | 5 pages, HDFC only, no advice, no PII, no live key |
 | 9.5 | Runbook ✅ | Re-ingest, rotate Groq key, rebuild index |
+| 9.6 | GitHub repository | ⬜ no destination repository configured |
+| 9.7 | Streamlit Community Cloud deploy | ⬜ not deployed; live URL unavailable |
 
 ### Acceptance criteria
 - [x] Clean-clone path documented with two pip commands + one pipeline command.
 - [x] `python -m scripts.demo` shows all five stages with real artifacts.
 - [x] Limitations stated plainly (no overclaiming).
-- [x] `pytest` → 60 passed, 5 skipped; `ruff check .` → clean.
+- [x] `pytest` → 64 passed, 5 skipped; `ruff check .` → clean.
+- [ ] GitHub upload and public app URL — **pending repository and hosting setup**.
 
 **Demo:** `python -m scripts.demo` prints document facts, chunk/vector counts,
 top retrieval hits and one answer with its source.
@@ -524,20 +533,23 @@ top retrieval hits and one answer with its source.
 | 5 | 5.1–5.11 ✅ | citation 100% on 20 Qs | 100% |
 | 6 | 6.1–6.8 ✅ | API contract | health/chat/corpus/UI served |
 | 7 | 7.1–7.10 ✅ | usable UI + states | static checks pass |
-| 8 | 8.1–8.6 ✅ | PRD metrics met | all gates met |
-| 9 | 9.1–9.5 ✅ | clone-to-run documented | demo + runbook ready |
+| 8 | 8.1–8.5 ✅; 8.6 ⚠️; live checks ⬜ | offline evaluation | 100% quality metrics; p95 411 ms; live behavior unverified |
+| 9 | 9.1–9.5 ✅; 9.6–9.7 ⬜ | clone-to-run + publish | docs/demo ready; GitHub and hosting pending |
 
-All phases are implemented. The only external dependency left is a Groq key for
-live generation; every other path is verifiable offline.
+The RAG pipeline and both local interfaces are implemented. Release work remains:
+configure a GitHub repository, deploy the Streamlit app, add its Groq secret,
+and smoke-check a live response. The saved evaluation uses a fake generator and
+does not validate current source facts or live model behavior.
 
 ---
 
 ## Immediate next action
 
-1. Copy `.env.example` to `.env` and set `GROQ_API_KEY`.
-2. Start the UI: `uvicorn api.main:app --reload --port 8000`.
-3. Run `python -m scripts.demo` to see all stages with real data.
-4. Optionally capture the three UI screenshots that remain from task 9.3.
+1. Run the targeted PII/session and source-timestamp regression checks.
+2. Create/connect the GitHub repository and push this project.
+3. Deploy `streamlit_app.py` on Streamlit Community Cloud and add `GROQ_API_KEY`
+   in app secrets without committing it.
+4. Run a live answer smoke check and capture UI screenshots.
 
 ---
 

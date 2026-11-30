@@ -15,6 +15,7 @@ import streamlit as st
 import yaml
 from dotenv import load_dotenv
 
+from api.guardrails import AMC_URL, classify
 from envconfig import load_env
 from generation.answerer import answer
 from ui_styles import CSS
@@ -88,6 +89,7 @@ def reset_chat() -> None:
     """Clear the chat when the AMC button is pressed."""
     st.session_state.messages = []
     st.session_state.pending_question = ""
+    st.session_state.pending_pii = False
     st.session_state.selected_scheme = ""
 
 
@@ -95,7 +97,13 @@ def send_clicked() -> None:
     """Send button callback: queues the typed question and clears the box."""
     question = st.session_state.ff_input.strip()
     if question:
-        st.session_state.pending_question = question
+        if classify(question).kind == "pii":
+            # Keep only a boolean marker; never put a PII-bearing prompt in
+            # session history or the pending-question slot.
+            st.session_state.pending_pii = True
+            st.session_state.pending_question = ""
+        else:
+            st.session_state.pending_question = question
     st.session_state.ff_input = ""
 
 
@@ -120,6 +128,21 @@ def submit_question(question: str, scheme: str | None = None) -> None:
     """Send one question to the existing assistant and store the result."""
     question = question.strip()
     if not question:
+        return
+
+    if classify(question).kind == "pii":
+        st.session_state.messages.append(
+            {
+                "role": "refusal",
+                "text": (
+                    "I can't process personal or account details. Please remove them "
+                    "and ask a general fund-facts question."
+                ),
+                "citation_url": AMC_URL,
+                "reason": "pii",
+                "followups": [],
+            }
+        )
         return
 
     if scheme:
@@ -258,11 +281,26 @@ if "messages" not in st.session_state:
     st.session_state.messages = []
 if "pending_question" not in st.session_state:
     st.session_state.pending_question = ""
+if "pending_pii" not in st.session_state:
+    st.session_state.pending_pii = False
 if "selected_scheme" not in st.session_state:
     st.session_state.selected_scheme = ""
 
 # A chip sets pending_question, then reruns; this block sends it once.
 pending = st.session_state.pop("pending_question", "")
+if st.session_state.pop("pending_pii", False):
+    st.session_state.messages.append(
+        {
+            "role": "refusal",
+            "text": (
+                "I can't process personal or account details. Please remove them "
+                "and ask a general fund-facts question."
+            ),
+            "citation_url": AMC_URL,
+            "reason": "pii",
+            "followups": [],
+        }
+    )
 if pending:
     submit_question(pending)
 
