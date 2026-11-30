@@ -380,7 +380,11 @@ div[data-testid="stHorizontalBlock"]:has(button[kind="secondary"])
     width: 0;
     max-width: calc(100% - 36px);
   }
-  .bubble-user { max-width: 88%; }
+  .ff-row.ff-user-row { justify-content: flex-end; }
+  .ff-row.ff-user-row > .bubble-user {
+    margin-left: auto;
+    max-width: min(88vw, 100%);
+  }
   div[data-testid="stHorizontalBlock"]:has(button[kind="tertiary"]) {
     margin-left: 0;
   }
