@@ -312,7 +312,7 @@ with st.sidebar:
         f'<div class="ff-side-head"><img class="ff-side-avatar" src="{sprout_uri}" '
         'alt="Sprout">'
         '<div><div class="ff-side-name">Fund Facts</div>'
-        '<div class="ff-side-tag">Assistant, no advice</div></div></div>',
+        '<div class="ff-side-tag">Assistant who does not give advice</div></div></div>',
         unsafe_allow_html=True,
     )
     st.markdown(
