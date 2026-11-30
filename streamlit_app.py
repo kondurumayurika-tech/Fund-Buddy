@@ -414,7 +414,7 @@ with st.container(horizontal=True, vertical_alignment="center", gap="small"):
         "Ask a fund fact question",
         key="ff_input",
         label_visibility="collapsed",
-        placeholder="Ask a fund fact question...",
+        placeholder="Try: What is the expense ratio?",
     )
     st.button("Send", key="send", type="primary", on_click=send_clicked)
 
