@@ -27,6 +27,8 @@ def test_chat_bubbles_fit_mobile_width() -> None:
     assert "max-width: calc(100% - 36px)" in CSS
     assert "flex: 1 1 0;" in CSS
     assert '.st-key-examples [data-testid="stHorizontalBlock"]' in CSS
+    assert ".st-key-examples .st-key-example_0" in CSS
+    assert 'flex: 0 0 auto !important;' in CSS
     assert ".ff-row { width: 100%; max-width: 100%; min-width: 0; gap: 8px; }" in CSS
     assert "box-sizing: border-box; min-width: 0; overflow-wrap: anywhere;" in CSS
 

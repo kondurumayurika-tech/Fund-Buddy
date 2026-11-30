@@ -257,10 +257,16 @@ div[data-testid="stHorizontalBlock"]:has(button[kind="secondary"])
   animation: example-slot 15.5s ease-in-out both;
 }
 [data-testid="stMainBlockContainer"] .st-key-examples [data-testid="stHorizontalBlock"] {
-  width: 100%; flex-wrap: wrap; align-items: center;
-  justify-content: flex-end; gap: 8px;
+  width: 100%; display: flex; flex-wrap: wrap; align-items: center;
+  justify-content: flex-end !important; gap: 8px;
 }
-[data-testid="stMainBlockContainer"] .st-key-examples [data-testid="stElementContainer"] {
+[data-testid="stMainBlockContainer"] .st-key-examples[data-testid="stHorizontalBlock"] {
+  width: 100%; display: flex; flex-wrap: wrap; align-items: center;
+  justify-content: flex-end !important; gap: 8px;
+}
+[data-testid="stMainBlockContainer"] .st-key-examples .st-key-example_0,
+[data-testid="stMainBlockContainer"] .st-key-examples .st-key-example_1,
+[data-testid="stMainBlockContainer"] .st-key-examples .st-key-example_2 {
   width: auto !important; max-width: 100% !important; flex: 0 0 auto !important;
 }
 [data-testid="stMainBlockContainer"] .st-key-examples button {
@@ -358,6 +364,9 @@ div[data-testid="stHorizontalBlock"]:has(button[kind="secondary"])
   }
   [data-testid="stMainBlockContainer"] .st-key-examples [data-testid="stHorizontalBlock"] {
     justify-content: flex-start;
+  }
+  [data-testid="stMainBlockContainer"] .st-key-examples[data-testid="stHorizontalBlock"] {
+    justify-content: flex-start !important;
   }
   .ff-row:not(.ff-user-row) > .bubble-bot,
   .ff-row:not(.ff-user-row) > .bubble-refusal,
