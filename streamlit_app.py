@@ -370,20 +370,11 @@ if not st.session_state.messages:
     )
 
     # Example questions are real buttons in the keyed examples container.
-    with st.container(key="examples"):
-        with st.container(key="example1"):
-            if st.button(EXAMPLE_LABELS[0], key="example_0", type="secondary"):
-                st.session_state.pending_question = EXAMPLES[0]
+    with st.container(horizontal=True, wrap=True, key="examples", gap="small"):
+        for index, (label, question) in enumerate(zip(EXAMPLE_LABELS, EXAMPLES)):
+            if st.button(label, key=f"example_{index}", type="secondary"):
+                st.session_state.pending_question = question
                 st.rerun()
-        with st.container(horizontal=True, wrap=True, key="example_row2", gap="small"):
-            with st.container(key="example2"):
-                if st.button(EXAMPLE_LABELS[1], key="example_1", type="secondary"):
-                    st.session_state.pending_question = EXAMPLES[1]
-                    st.rerun()
-            with st.container(key="example3"):
-                if st.button(EXAMPLE_LABELS[2], key="example_2", type="secondary"):
-                    st.session_state.pending_question = EXAMPLES[2]
-                    st.rerun()
 
     # Cute arrow above the Send button, empty state only.
     st.markdown(

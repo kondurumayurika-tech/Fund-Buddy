@@ -252,10 +252,16 @@ div[data-testid="stHorizontalBlock"]:has(button[kind="secondary"])
 
 /* Empty-state example bubbles appear together, then fade away over five seconds. */
 [data-testid="stMainBlockContainer"] .st-key-examples {
-  position: relative; height: 52px; margin: 8px 0 6px;
-  display: flex; flex-direction: row; flex-wrap: wrap;
-  align-items: center; justify-content: flex-end; gap: 8px;
+  width: 100%; height: 52px; margin: 8px 0 6px;
   flex: none !important;
+  animation: example-slot 5.5s ease-in-out both;
+}
+[data-testid="stMainBlockContainer"] .st-key-examples [data-testid="stHorizontalBlock"] {
+  width: 100%; flex-wrap: wrap; align-items: center;
+  justify-content: flex-end; gap: 8px;
+}
+[data-testid="stMainBlockContainer"] .st-key-examples [data-testid="stElementContainer"] {
+  width: auto !important; max-width: 100% !important; flex: 0 0 auto !important;
 }
 [data-testid="stMainBlockContainer"] .st-key-examples button {
   background: #FFFFFF !important;
@@ -285,34 +291,12 @@ div[data-testid="stHorizontalBlock"]:has(button[kind="secondary"])
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-6px); }
 }
-/* All example groups share one appearance and fade timing. */
-[data-testid="stMainBlockContainer"] .st-key-examples .st-key-example1 {
-  animation: example-slot 5.5s ease-in-out both;
-}
-[data-testid="stMainBlockContainer"] .st-key-examples .st-key-example_row2 {
-  animation: example-slot 5.5s ease-in-out both;
-}
+/* All example buttons share one appearance and fade timing. */
 @keyframes example-slot {
   0% { opacity: 0; visibility: hidden; }
   9% { opacity: 1; visibility: visible; }
   100% { opacity: 0; visibility: hidden; }
 }
-[data-testid="stMainBlockContainer"] .st-key-examples .st-key-example1,
-[data-testid="stMainBlockContainer"] .st-key-examples .st-key-example_row2 {
-  position: relative; right: auto; bottom: auto; margin: 0;
-  width: auto !important; max-width: 100% !important; flex: none !important;
-}
-[data-testid="stMainBlockContainer"] .st-key-examples .st-key-example_row2
-  [data-testid="stHorizontalBlock"] {
-  flex-wrap: wrap; align-items: center; gap: 8px;
-}
-[data-testid="stMainBlockContainer"] .st-key-examples .st-key-example1 button {
-  margin-left: 0; animation-delay: .2s, 1s;
-}
-[data-testid="stMainBlockContainer"] .st-key-examples .st-key-example_row2 button {
-  margin-left: 0; animation-delay: .2s, 1s;
-}
-
 /* Arrow that points at Send, empty state only. */
 .ff-arrow-row {
   display: flex; align-items: flex-end; justify-content: flex-end;
@@ -369,7 +353,10 @@ div[data-testid="stHorizontalBlock"]:has(button[kind="secondary"])
   .ff-avatar { width: 28px; height: 28px; }
   .ff-row { width: 100%; max-width: 100%; min-width: 0; gap: 8px; }
   [data-testid="stMainBlockContainer"] .st-key-examples {
-    height: auto; justify-content: flex-start;
+    height: auto;
+  }
+  [data-testid="stMainBlockContainer"] .st-key-examples [data-testid="stHorizontalBlock"] {
+    justify-content: flex-start;
   }
   .ff-row:not(.ff-user-row) > .bubble-bot,
   .ff-row:not(.ff-user-row) > .bubble-refusal,
@@ -389,9 +376,7 @@ div[data-testid="stHorizontalBlock"]:has(button[kind="secondary"])
     animation: none !important; transition: none !important;
   }
   /* Show every example at once and finish the arrow; no timing or motion. */
-  [data-testid="stMainBlockContainer"] .st-key-examples .st-key-example1,
-  [data-testid="stMainBlockContainer"] .st-key-examples .st-key-example2,
-  [data-testid="stMainBlockContainer"] .st-key-examples .st-key-example3 {
+  [data-testid="stMainBlockContainer"] .st-key-examples {
     opacity: 1 !important; visibility: visible !important;
   }
   .st-key-examples button { opacity: 1 !important; }
