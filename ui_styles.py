@@ -252,8 +252,9 @@ div[data-testid="stHorizontalBlock"]:has(button[kind="secondary"])
 
 /* Empty-state example bubbles appear together, then fade away over five seconds. */
 [data-testid="stMainBlockContainer"] .st-key-examples {
-  position: relative; height: auto; margin: 8px 0 6px;
-  display: flex; flex-direction: column; gap: 8px;
+  position: relative; height: 52px; margin: 8px 0 6px;
+  display: flex; flex-direction: row; flex-wrap: wrap;
+  align-items: center; justify-content: flex-end; gap: 8px;
   flex: none !important;
 }
 [data-testid="stMainBlockContainer"] .st-key-examples button {
@@ -299,10 +300,12 @@ div[data-testid="stHorizontalBlock"]:has(button[kind="secondary"])
 [data-testid="stMainBlockContainer"] .st-key-examples .st-key-example1,
 [data-testid="stMainBlockContainer"] .st-key-examples .st-key-example_row2 {
   position: relative; right: auto; bottom: auto; margin: 0;
-  width: 100% !important; max-width: 100% !important; flex: none !important;
+  width: auto !important; max-width: 100% !important; flex: none !important;
 }
 [data-testid="stMainBlockContainer"] .st-key-examples .st-key-example_row2
-  [data-testid="stHorizontalBlock"] { flex-wrap: wrap; gap: 8px; }
+  [data-testid="stHorizontalBlock"] {
+  flex-wrap: wrap; align-items: center; gap: 8px;
+}
 [data-testid="stMainBlockContainer"] .st-key-examples .st-key-example1 button {
   margin-left: 0; animation-delay: .2s, 1s;
 }
@@ -365,6 +368,9 @@ div[data-testid="stHorizontalBlock"]:has(button[kind="secondary"])
   .ff-header h1 { font-size: 24px; }
   .ff-avatar { width: 28px; height: 28px; }
   .ff-row { width: 100%; max-width: 100%; min-width: 0; gap: 8px; }
+  [data-testid="stMainBlockContainer"] .st-key-examples {
+    height: auto; justify-content: flex-start;
+  }
   .ff-row:not(.ff-user-row) > .bubble-bot,
   .ff-row:not(.ff-user-row) > .bubble-refusal,
   .ff-row:not(.ff-user-row) > .bubble-notfound {

@@ -33,6 +33,8 @@ def test_chat_bubbles_fit_mobile_width() -> None:
 
 def test_example_bubbles_appear_together_and_fade_over_five_seconds() -> None:
     assert "animation: example-slot 5.5s ease-in-out both;" in CSS
+    assert "display: flex; flex-direction: row; flex-wrap: wrap;" in CSS
+    assert "align-items: center; justify-content: flex-end; gap: 8px;" in CSS
     assert "example-slot 30s" not in CSS
     assert "animation-delay: 10.2s" not in CSS
     assert "animation-delay: 20.2s" not in CSS
