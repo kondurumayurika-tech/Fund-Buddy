@@ -20,7 +20,7 @@ from typing import Any
 
 from api.guardrails import sentence_count
 from generation.answerer import answer
-from retrieval.eval import _id_by_scheme
+from retrieval.eval import _id_by_url
 from retrieval.retriever import retrieve_with_reason
 
 if hasattr(sys.stdout, "reconfigure"):
@@ -56,20 +56,16 @@ def load_questions() -> list[dict]:
     ]
 
 
-def _retrieval_hit(question: str, expected: str, id_by_scheme: dict[str, str]) -> bool:
+def _retrieval_hit(question: str, expected: str, id_by_url: dict[str, str]) -> bool:
     hits, _ = retrieve_with_reason(question, top_n=6)
-    found = {id_by_scheme[hit.scheme] for hit in hits if hit.scheme in id_by_scheme}
-    wanted = (
-        set(id_by_scheme.values())
-        if expected == "any-scheme"
-        else {expected}
-    )
+    found = {id_by_url[hit.url] for hit in hits if hit.url in id_by_url}
+    wanted = set(id_by_url.values()) if expected == "any-scheme" else {expected}
     return bool(found & wanted)
 
 
 def run(*, write: bool = True) -> dict[str, Any]:
     entries = load_questions()
-    id_by_scheme = _id_by_scheme()
+    id_by_url = _id_by_url()
     details: list[dict[str, Any]] = []
     tally: Counter[str] = Counter()
     latencies: list[float] = []
@@ -78,7 +74,7 @@ def run(*, write: bool = True) -> dict[str, Any]:
         question = entry["question"]
         started = time.perf_counter()
         if entry["type"] == "factual":
-            hit = _retrieval_hit(question, entry["expected_page"], id_by_scheme)
+            hit = _retrieval_hit(question, entry["expected_page"], id_by_url)
             result = answer(question, client=ContextQuoteClient())
             hits, _ = retrieve_with_reason(question)
             allowed = {chunk.url for chunk in hits}

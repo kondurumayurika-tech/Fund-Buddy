@@ -1,0 +1,106 @@
+# Dated text snapshots captured from the official HDFC Mutual Fund pages.
+# The app's server-side fetcher receives HTTP 403 from these public pages, so
+# these extracts keep the public facts available for the normal parser/indexer.
+fetched_at: "2026-12-03T00:00:00+05:30"
+snapshots:
+  hdfc-amc-overview: |
+    HDFC Mutual Fund provides its official scheme directory here. Select a fund to open its scheme page, factsheet, key information memorandum, and statutory documents. This assistant's scheme coverage is limited to HDFC Large Cap Fund, HDFC Flexi Cap Fund, HDFC ELSS - Tax Saver Fund, and HDFC Mid Cap Fund.
+
+  hdfc-large-cap-regular: |
+    HDFC Large Cap Fund - Regular Plan. Scheme information shown on the official HDFC page as accessed on 2026-12-03.
+    Expense ratio: 1.55%
+    Exit load: 1.00% if redeemed or switched out within 1 year; no exit load after 1 year.
+    Minimum SIP: ₹100
+    Riskometer: Very High Risk
+    Benchmark: NIFTY 100 (Total Return Index)
+
+  hdfc-large-cap-direct: |
+    HDFC Large Cap Fund - Direct Plan. Scheme information shown on the official HDFC page as accessed on 2026-12-03.
+    Expense ratio: 0.98%
+    Exit load: 1.00% if redeemed or switched out within 1 year; no exit load after 1 year.
+    Minimum SIP: ₹100
+    Riskometer: Very High Risk
+    Benchmark: NIFTY 100 (Total Return Index)
+
+  hdfc-flexi-cap-regular: |
+    HDFC Flexi Cap Fund - Regular Plan. Scheme information shown on the official HDFC page as accessed on 2026-12-03.
+    Expense ratio: 1.34%
+    Exit load: 1.00% if redeemed or switched out within 1 year; no exit load after 1 year.
+    Minimum SIP: ₹100
+    Riskometer: Very High Risk
+    Benchmark: NIFTY 500 Total Returns Index
+
+  hdfc-flexi-cap-direct: |
+    HDFC Flexi Cap Fund - Direct Plan. Scheme information shown on the official HDFC page as accessed on 2026-12-03.
+    Expense ratio: 0.74%
+    Exit load: 1.00% if redeemed or switched out within 1 year; no exit load after 1 year.
+    Minimum SIP: ₹100
+    Riskometer: Very High Risk
+    Benchmark: NIFTY 500 Total Returns Index
+
+  hdfc-elss-regular: |
+    HDFC ELSS - Tax Saver Fund - Regular Plan. Scheme information shown on the official HDFC page as accessed on 2026-12-03.
+    Expense ratio: 1.75%
+    Exit load: Nil
+    Minimum SIP: ₹500
+    Lock-in: 3 years
+    Riskometer: Very High Risk
+    Benchmark: NIFTY 500 Total Returns Index
+
+  hdfc-elss-direct: |
+    HDFC ELSS - Tax Saver Fund - Direct Plan. Scheme information shown on the official HDFC page as accessed on 2026-12-03.
+    Expense ratio: 1.18%
+    Exit load: Nil
+    Minimum SIP: ₹500
+    Lock-in: 3 years
+    Riskometer: Very High Risk
+    Benchmark: NIFTY 500 Total Returns Index
+
+  hdfc-mid-cap-regular: |
+    HDFC Mid Cap Fund - Regular Plan. Scheme information shown on the official HDFC page as accessed on 2026-12-03.
+    Expense ratio: 1.30%
+    Exit load: 1.00% if redeemed or switched out within 1 year; no exit load after 1 year.
+    Minimum SIP: ₹100
+    Riskometer: Very High Risk
+    Benchmark: NIFTY Midcap 150 Index (Total Returns Index)
+
+  hdfc-mid-cap-direct: |
+    HDFC Mid Cap Fund - Direct Plan. Scheme information shown on the official HDFC page as accessed on 2026-12-03.
+    Expense ratio: 0.73%
+    Exit load: 1.00% if redeemed or switched out within 1 year; no exit load after 1 year.
+    Minimum SIP: ₹100
+    Riskometer: Very High Risk
+    Benchmark: NIFTY Midcap 150 Index (Total Returns Index)
+
+  hdfc-factsheets: |
+    HDFC Mutual Fund's official factsheet page provides the fund factsheet publications for its schemes. Factsheets contain scheme details and disclosures. This directory can be used to open the current factsheet; the assistant does not calculate or compare returns.
+
+  hdfc-kim-library: |
+    HDFC Mutual Fund's official Key Information Memorandum (KIM) library provides scheme KIM documents. A KIM summarizes key information about a scheme and should be consulted for the full official terms and disclosures.
+
+  hdfc-scheme-summary: |
+    HDFC Mutual Fund's official scheme summary directory provides summary documents for its mutual fund schemes. Use the scheme document for full details and current terms.
+
+  hdfc-statutory-disclosures: |
+    HDFC Mutual Fund's official statutory disclosures page provides statutory information and scheme disclosure documents, including Scheme Information Documents (SIDs). These documents contain the official scheme terms and disclosures.
+
+  hdfc-statement-request: |
+    HDFC Mutual Fund's official statement services page lists account statement, dividend statement, exit load statement, capital gains statement, consolidated account statement, and consolidated realized gains statement options. It directs users to the official investor service channels for account-specific requests. Do not submit personal or account identifiers in this assistant.
+
+  hdfc-cas-download: |
+    HDFC Mutual Fund provides an official page for consolidated account statements (CAS). Use the linked official service to view the applicable request and download options. This assistant cannot request or handle account-specific information.
+
+  hdfc-capital-gains-guide: |
+    HDFC Mutual Fund's official guide explains that capital gains statements can be obtained through registrar and transfer agent services, investment platforms, AMC websites, or a consolidated account statement service. Use the official provider's secure service for any account-specific step; do not share identifiers in this chat.
+
+  hdfc-online-services: |
+    HDFC Mutual Fund's official online services page lists digital services available to investors. Account-specific actions must be completed through the secure HDFC service, not through this facts-only assistant.
+
+  hdfc-sip-faq: |
+    HDFC Mutual Fund's official systematic investment plan FAQ answers general SIP process questions. For a scheme's minimum SIP, use the relevant scheme page because the amount can differ by scheme.
+
+  hdfc-smart-statement-faq: |
+    HDFC Mutual Fund's official smart account statement FAQ provides help about account statement services. Use the secure official service for account-specific requests and do not share identifiers in this assistant.
+
+  sebi-expense-risk-disclosure: |
+    SEBI's official circular covers disclosure of expenses, half-yearly returns and yield, and the Riskometer for mutual fund schemes. It describes regulatory disclosure requirements for mutual funds. This assistant answers only scheme facts and does not provide or compare performance figures.

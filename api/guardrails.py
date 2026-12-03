@@ -9,7 +9,8 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
-AMC_URL = "https://groww.in/mutual-funds/amc/hdfc-mutual-funds"
+AMC_URL = "https://www.hdfcfund.com/explore/mutual-funds"
+FACTSHEET_URL = "https://www.hdfcfund.com/mutual-funds/factsheets"
 COVERED_SCHEMES = (
     "HDFC Large Cap Fund, HDFC Flexi Cap Fund, HDFC ELSS Tax Saver Fund, "
     "HDFC Mid Cap Fund and HDFC Mutual Fund (AMC overview)"
@@ -37,8 +38,6 @@ PERFORMANCE = re.compile(
     re.I,
 )
 
-STATEMENT = re.compile(r"\bstatement\b", re.I)
-
 UNGROUNDED_RETURN = re.compile(
     r"\b\d+(?:\.\d+)?\s*%\s*(?:return|p\.?a\.?|per annum|gain|growth)",
     re.I,
@@ -47,7 +46,7 @@ UNGROUNDED_RETURN = re.compile(
 
 @dataclass(frozen=True)
 class Classification:
-    kind: str  # ok | pii | advice | performance | statement
+    kind: str  # ok | pii | advice | performance
     message: str = ""
 
 
@@ -81,14 +80,6 @@ def classify(question: str) -> Classification:
             "I don't provide return figures, performance comparisons or calculations. "
             "The approved sources cover static scheme facts such as expense ratio, "
             "exit load and minimum SIP.",
-        )
-
-    if STATEMENT.search(question):
-        return Classification(
-            "statement",
-            "I couldn't find that in the approved sources. The approved pages cover "
-            "scheme facts (expense ratio, exit load, minimum SIP, benchmark and "
-            "lock-in) but not statement downloads.",
         )
 
     return Classification("ok")

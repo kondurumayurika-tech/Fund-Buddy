@@ -37,16 +37,16 @@ def test_config_tuning_is_explicit() -> None:
 
 def test_filter_detects_one_approved_scheme() -> None:
     ids, reason = detect_filter("Expense ratio of HDFC Large Cap Fund?", CONFIG)
-    assert ids == {"hdfc-large-cap"}
+    assert ids == {"hdfc-large-cap-regular", "hdfc-large-cap-direct"}
     assert reason == ""
 
 
 def test_filter_detects_aliases() -> None:
     ids, _ = detect_filter("What is the minimum investment for HDFC Equity Fund?", CONFIG)
-    assert ids == {"hdfc-flexi-cap"}
+    assert ids == {"hdfc-flexi-cap-regular", "hdfc-flexi-cap-direct"}
 
     ids, _ = detect_filter("ELSS lock-in period", CONFIG)
-    assert ids == {"hdfc-elss"}
+    assert ids == {"hdfc-elss-regular", "hdfc-elss-direct"}
 
 
 def test_generic_question_searches_all_pages() -> None:

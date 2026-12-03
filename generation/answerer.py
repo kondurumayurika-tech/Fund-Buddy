@@ -13,11 +13,19 @@ import re
 import sys
 from collections.abc import Callable
 from dataclasses import asdict, dataclass
+from pathlib import Path
 from typing import Any
 
 import httpx
 
-from api.guardrails import AMC_URL, Classification, classify, out_of_scope_answer, post_checks
+from api.guardrails import (
+    AMC_URL,
+    FACTSHEET_URL,
+    Classification,
+    classify,
+    out_of_scope_answer,
+    post_checks,
+)
 from envconfig import load_env
 from generation.prompts import SYSTEM_PROMPT, build_user_prompt, format_context
 from retrieval.retriever import Hit, retrieve_with_reason
@@ -29,6 +37,8 @@ load_env()
 
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 DEFAULT_MODEL = "qwen/qwen3.8-27b"
+ROOT = Path(__file__).resolve().parent.parent
+DOCUMENTS_PATH = ROOT / "artifacts" / "processed" / "documents.jsonl"
 
 
 @dataclass(frozen=True)
@@ -44,6 +54,24 @@ class Answer:
 
 class MissingAPIKey(RuntimeError):
     pass
+
+
+def _last_updated_for(url: str) -> str:
+    """Return the saved source snapshot date for refusal/source links too."""
+    if not DOCUMENTS_PATH.exists():
+        return ""
+    for line in DOCUMENTS_PATH.read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        try:
+            document = json.loads(line)
+        except ValueError:
+            continue
+        if document.get("url") == url:
+            fetched_at = str(document.get("fetched_at") or "")
+            if fetched_at:
+                return f"Last updated from sources: {fetched_at[:10]}"
+    return ""
 
 
 class GroqClient:
@@ -120,11 +148,17 @@ def answer(
 ) -> Answer:
     classification = classify(question)
     if classification.kind != "ok":
+        citation_url = (
+            FACTSHEET_URL
+            if classification.kind in {"advice", "performance"}
+            else AMC_URL
+        )
         return Answer(
             text=classification.message,
-            citation_url=AMC_URL,
+            citation_url=citation_url,
             refused=True,
             reason=classification.kind,
+            last_updated=_last_updated_for(citation_url),
         )
 
     hits, reason = retriever(question)
@@ -135,13 +169,14 @@ def answer(
             refusal = Classification(
                 "no_context",
                 "I couldn't find that in the approved sources. I can only answer from "
-                "the five pages listed in the project configuration.",
+                "the 25 official pages listed in the project configuration.",
             )
         return Answer(
             text=refusal.message,
             citation_url=AMC_URL,
             refused=True,
             reason=reason or "no_context",
+            last_updated=_last_updated_for(AMC_URL),
         )
 
     allowed_urls = {hit.url for hit in hits}

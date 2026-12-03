@@ -1,14 +1,14 @@
 # Mutual Fund FAQ Assistant
 
 A facts-only chat assistant that answers questions about HDFC Mutual Fund
-schemes using **only five official Groww pages**, with a source link on every
+schemes using **25 official HDFC AMC, SEBI, and AMFI pages**, with a source link on every
 answer. It never gives investment advice.
 
 Built as a staged RAG pipeline so each step — **Loading → Chunking → Embedding →
 Retrieval → Generation** — is visible and demoable on its own.
 
 ```
-5 Groww pages → documents.jsonl → chunks.jsonl → Chroma/MiniLM
+25 HDFC/SEBI/AMFI pages → documents.jsonl → chunks.jsonl → Chroma/MiniLM
              → retrieved hits + one source → guardrails → ≤3-sentence answer
 ```
 
@@ -23,7 +23,13 @@ The source is published at
 
 Fund Buddy is the public chat UI at `streamlit_app.py`. Viewers open the link in a
 browser; they do not need GitHub, Python, or an API key. It is **facts-only. No
-investment advice.** The app answers only from the five approved HDFC pages.
+investment advice.** The app answers only from the 25 approved HDFC, SEBI, and AMFI pages.
+
+**Milestone scope:** product selected: Groww; AMC: HDFC Mutual Fund; schemes:
+HDFC Large Cap Fund, HDFC Flexi Cap Fund, HDFC ELSS - Tax Saver Fund, and HDFC
+Mid Cap Fund. Both Regular and Direct plan pages are included.
+
+**UI disclaimer:** “Facts-only. No investment advice.”
 
 ### Run the UI locally
 
@@ -48,6 +54,10 @@ Never commit `.env`, `.streamlit/secrets.toml`, or any API key. The example file
 
 - Answers reflect the last time each source HTML page was fetched. Cached HTML
   keeps its original fetch date across re-ingestion.
+- HDFC blocks direct command-line page fetches with HTTP 403. Dated, concise
+  extracts from its official public pages are stored in
+  `config/source_snapshots.yaml`; update those extracts from the official pages
+  when refreshing the HDFC scheme facts. SEBI and AMFI pages are fetched directly.
 - Free Streamlit apps sleep when idle; the first visit after that is slow.
 - The first cloud boot is also slow because the embedding model downloads.
 - Advice, PII, performance and unknown questions are refused or shown as not found.
@@ -107,7 +117,10 @@ implementation.md        phase plan with acceptance gates
 problemstatement.txt     original brief (text)
 Problem Statement.docx   original brief
 
-config/corpus.yaml       the 5 allowlisted URLs - the entire corpus
+config/corpus.yaml       the 25 allowlisted official URLs - the entire corpus
+config/source_snapshots.yaml  dated extracts for HDFC pages that block automated fetches
+sources.csv              source inventory (publisher, topic, and URL)
+sample_qa.md             sample fact answers with citations and fetch dates
 config/retrieval.yaml    retrieval tuning, aliases, out-of-scope terms
 ingest/loader.py         Stage 1: fetch (cached) + parse
 ingest/pipeline.py       orchestrator (all four ingestion stages)
@@ -128,10 +141,9 @@ scripts/demo.py          stage-by-stage demo with real artifacts
 tests/                   offline tests over cached HTML
 
 requirements-ml.txt      optional Stage 3 dependencies (torch, chromadb)
-artifacts/raw/           cached HTML (git-ignored)
-artifacts/processed/     documents.jsonl, chunks.jsonl, embeddings.npy,
-                         chunk_ids.json (git-ignored)
-artifacts/chroma/        persistent vector store (git-ignored)
+artifacts/raw/           cached HTML / source snapshots (local only)
+artifacts/processed/     versioned corpus, chunks, embeddings, and chunk IDs
+artifacts/chroma/        versioned vector store used by the hosted app
 ```
 
 ---
@@ -149,7 +161,7 @@ artifacts/chroma/        persistent vector store (git-ignored)
 | 6 | API | ✅ done (live chat needs key) |
 | 7 | UI | ✅ Streamlit + FastAPI interfaces; Lighthouse still unmeasured |
 | 8 | Evaluation | ✅ quality checks pass offline; latest p95 latency is over target; live generation unverified |
-| 9 | Demo + docs + release | ⚠️ GitHub published; hosting and live smoke check pending |
+| 9 | Demo + docs + release | GitHub published; Streamlit app hosted |
 
 See `implementation.md` for tasks, gates and estimates.
 
@@ -157,7 +169,7 @@ See `implementation.md` for tasks, gates and estimates.
 
 ## Rules the product must keep
 
-- Public sources only — the 5 URLs in `config/corpus.yaml`, nothing else.
+- Public sources only — the 25 official URLs in `config/corpus.yaml`, nothing else.
 - Every answer carries exactly one citation from the retrieved context.
 - Answers ≤ 3 sentences, plus `Last updated from sources: <date>`.
 - No advice, no return calculations, no performance claims.
@@ -188,11 +200,12 @@ See `implementation.md` for tasks, gates and estimates.
 
 ## Limitations (stated plainly)
 
-- **Five pages only.** The corpus is frozen in `config/corpus.yaml`; other AMCs,
-  third-party blogs and internal Groww links are never fetched.
+- **25 pages only.** The corpus is frozen in `config/corpus.yaml`: four HDFC
+  schemes (Large Cap, Flexi Cap, ELSS Tax Saver, Mid Cap), plus HDFC AMC,
+  SEBI and AMFI reference pages. Other AMCs and third-party sources are excluded.
 - **HDFC only.** Questions naming another fund house are refused.
-- **No statement-download answer.** None of the five pages mentions "statement".
-  That question gets an explicit "not found in the approved sources" reply.
+- **Statement downloads are navigational only.** The assistant can point to HDFC's
+  statement and capital-gains pages, but it cannot request or handle account details.
 - **No advice, returns or calculations.** Performance data is stripped at the
   loader and blocked again by generation guardrails.
 - **No PII.** PAN, Aadhaar, account numbers, OTPs, emails and phones are rejected
@@ -201,10 +214,11 @@ See `implementation.md` for tasks, gates and estimates.
   uses a deterministic fake generator; configure `GROQ_API_KEY` and run a live
   smoke check before relying on hosted answers. The model can be changed with
   `GROQ_MODEL` in `.env` or Streamlit secrets.
-- **Hosting is pending.** No live app URL or connected deployment is configured.
-- The latest offline report (`eval/results/2026-11-30.json`) has 100% retrieval,
+- **Data is a snapshot.** Re-run `python -m ingest.pipeline --force` to refresh
+  sources, then publish the rebuilt artifacts. Fetch dates are shown with answers.
+- The latest offline report (`eval/results/2026-12-03.json`) has 100% retrieval,
   citation, sentence, and refusal metrics, with 0 PII leaks and performance
-  claims. Its p95 latency is 411 ms, above the 300 ms target.
+  claims. Its p95 latency is 136.5 ms.
 
 ---
 

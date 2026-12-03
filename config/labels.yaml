@@ -1,4 +1,4 @@
-# Canonical fact fields -> label variants observed on the Groww pages.
+# Canonical fact fields -> label variants observed on approved source pages.
 #
 # Matching is case-insensitive. A text node matches a variant when it equals the
 # variant, or when it starts with the variant followed by a separator
@@ -11,6 +11,8 @@ fields:
     variants:
       - Expense ratio
       - Total expense ratio
+      - TER
+      - Total Expense Ratio (TER)
 
   exit_load:
     display: Exit load
@@ -25,6 +27,7 @@ fields:
       - Minimum SIP
       - Min SIP
       - Minimum SIP Investment
+      - Min SIP
 
   min_lumpsum:
     display: Minimum lumpsum
@@ -57,6 +60,11 @@ fields:
       - Benchmark index
       - Benchmark
 
+  risk_level:
+    display: Riskometer
+    variants:
+      - Riskometer
+
 # Facts that must be present after parsing, per page kind.
 # A page whose extraction misses these fails the build instead of degrading.
 required:
@@ -65,5 +73,6 @@ required:
     - exit_load
     - min_sip
     - benchmark
+    - risk_level
   ELSS:
     - lock_in

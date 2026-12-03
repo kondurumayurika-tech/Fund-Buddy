@@ -58,7 +58,7 @@ def test_every_chunk_has_complete_metadata() -> None:
     }
     for chunk in chunks():
         assert required <= set(chunk["metadata"]), chunk["chunk_id"]
-        assert chunk["metadata"]["url"].startswith("https://groww.in/")
+        assert chunk["metadata"]["url"].startswith("https://")
         assert chunk["metadata"]["embedding_model"] == "all-MiniLM-L6-v2"
         assert chunk["text"].startswith(chunk["scheme"])
         assert chunk["token_count"] == approx_tokens(chunk["text"])
@@ -70,14 +70,19 @@ def test_chunks_respect_token_budget() -> None:
 
 
 def test_fact_pairs_are_never_split() -> None:
-    facts = [chunk for chunk in chunks() if chunk["content_type"] == "fact"]
-    assert len(facts) == 4  # one per scheme page, AMC has none
+    scheme_categories = {"Large Cap", "Flexi Cap", "ELSS", "Mid Cap"}
+    facts = [
+        chunk
+        for chunk in chunks()
+        if chunk["content_type"] == "fact" and chunk["category"] in scheme_categories
+    ]
+    assert len(facts) == 8  # one per Regular/Direct scheme page
 
     for chunk in facts:
         assert "Expense ratio:" in chunk["body"]
         assert "Exit load:" in chunk["body"]
         assert "Benchmark:" in chunk["body"]
-        assert "Min. for SIP" not in chunk["body"] or "Minimum SIP: ₹" in chunk["body"]
+        assert "Minimum SIP:" in chunk["body"]
 
 
 def test_elss_fact_chunk_carries_lock_in() -> None:
@@ -86,8 +91,8 @@ def test_elss_fact_chunk_carries_lock_in() -> None:
         for chunk in chunks()
         if "ELSS" in chunk["scheme"] and chunk["content_type"] == "fact"
     ]
-    assert len(elss) == 1
-    assert "Lock-in: 3 years" in elss[0]["body"]
+    assert len(elss) == 2
+    assert all("Lock-in: 3 years" in chunk["body"] for chunk in elss)
 
 
 def test_long_section_split_keeps_overlap() -> None:

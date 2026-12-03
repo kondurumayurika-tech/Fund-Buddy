@@ -138,11 +138,18 @@ def retrieve_with_reason(
 
     where = None
     if approved_ids:
+        entries = yaml.safe_load(CORPUS_PATH.read_text(encoding="utf-8"))["corpus"]
         schemes = [
             scheme
             for doc_id, scheme in _corpus_schemes().items()
             if doc_id in approved_ids
         ]
+        shared_schemes = {
+            entry["scheme"]
+            for entry in entries
+            if entry.get("category") in {"AMC", "Reference"}
+        }
+        schemes = list(dict.fromkeys([*schemes, *shared_schemes]))
         if schemes:
             where = {"scheme": {"$in": schemes}}
 

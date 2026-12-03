@@ -19,8 +19,8 @@ minimum SIP, what is the ELSS lock-in, how do I download my statement. Today
 that information is scattered across scheme pages and support inboxes.
 
 This product is a small **chat-based FAQ assistant** that answers those factual
-questions about **HDFC Mutual Fund** schemes using **only five official Groww
-pages**, and cites the exact page for every answer. It never gives advice.
+questions about the selected product **Groww**, using **25 official HDFC AMC,
+SEBI, and AMFI pages**, and cites one source page for every answer. It never gives advice.
 
 **One-line pitch:** Ask a mutual-fund fact, get a two-sentence answer and the
 official source link — nothing more.
@@ -85,15 +85,12 @@ polite refusal and an educational link.
 
 ## 5. Scope
 
-### In scope — corpus (frozen, 5 pages)
+### In scope — corpus (frozen, 25 pages)
 
-| # | Page | URL |
-|---|------|-----|
-| 1 | AMC overview — HDFC Mutual Fund | `https://groww.in/mutual-funds/amc/hdfc-mutual-funds` |
-| 2 | Large Cap — HDFC Large Cap Fund Direct Growth | `https://groww.in/mutual-funds/hdfc-large-cap-fund-direct-growth` |
-| 3 | Flexi Cap — HDFC Flexi Cap Direct Plan Growth | `https://groww.in/mutual-funds/hdfc-equity-fund-direct-growth` |
-| 4 | ELSS — HDFC ELSS Tax Saver Fund Direct Plan Growth | `https://groww.in/mutual-funds/hdfc-elss-tax-saver-fund-direct-plan-growth` |
-| 5 | Mid Cap — HDFC Mid Cap Fund Direct Growth | `https://groww.in/mutual-funds/hdfc-mid-cap-fund-direct-growth` |
+The corpus includes HDFC AMC pages for HDFC Large Cap Fund, HDFC Flexi Cap
+Fund, HDFC ELSS - Tax Saver Fund, and HDFC Mid Cap Fund (Regular and Direct
+plans), plus official HDFC, SEBI, and AMFI reference pages. The complete URL
+inventory is in `config/corpus.yaml` and `sources.csv`.
 
 ### In scope — question types
 Expense ratio · exit load · minimum SIP / minimum investment · ELSS lock-in ·
@@ -102,7 +99,7 @@ plan and scheme basics present on those pages.
 
 ### Out of scope
 Advice, comparisons, returns, tax advice beyond ELSS lock-in facts, other AMCs,
-other Groww pages, account actions, PII handling, voice, multi-language.
+other AMCs, account actions, PII handling, voice, multi-language.
 
 ---
 
@@ -146,13 +143,13 @@ Priorities: **P0** = must ship, **P1** = should ship, **P2** = nice to have.
 | ID | Requirement | Priority | Acceptance criteria |
 |---|---|---|---|
 | FR-1 | Accept a free-text question and return an answer | P0 | Response in ≤4 s p50 on prototype hardware |
-| FR-2 | Answer **only** from the 5 whitelisted pages | P0 | Eval set: 0 answers sourced elsewhere |
+| FR-2 | Answer **only** from the 25 whitelisted official pages | P0 | Eval set: 0 answers sourced elsewhere |
 | FR-3 | Answer in **≤ 3 sentences** | P0 | Automated sentence-count check passes |
 | FR-4 | Include **exactly one** citation URL per answer | P0 | URL matches the page the fact came from |
 | FR-5 | Citation must be a real URL from the retrieved set | P0 | Server rejects any URL not in retrieved metadata |
 | FR-6 | Append `Last updated from sources: <date>` | P0 | Timestamp matches ingestion `fetched_at` |
 | FR-7 | Answer factual parameter questions (expense ratio, exit load, min SIP, lock-in, riskometer, benchmark) | P0 | Each maps to correct value in eval set |
-| FR-8 | Statement-download procedure | P1 | **Not answerable from the frozen corpus** (no page mentions "statement"). Return the explicit "not found in approved sources" reply + AMC link; never fill from memory or a third party |
+| FR-8 | Statement-download procedure | P1 | Give general navigation from the approved HDFC statement pages, with one source link; never request or process account identifiers |
 
 ### 7.2 Refusals and guardrails
 
@@ -218,7 +215,7 @@ Priorities: **P0** = must ship, **P1** = should ship, **P2** = nice to have.
 |---|---|
 | **Performance** | p50 ≤ 4 s, p95 ≤ 8 s end-to-end for a single answer |
 | **Availability** | Prototype: best-effort; graceful message if the LLM provider is down |
-| **Scalability** | Single-instance prototype; index of ~5 pages / a few hundred chunks |
+| **Scalability** | Single-instance prototype; index of 25 official pages and a few hundred chunks |
 | **Security** | API key server-side only; no secrets in client bundle; input size cap |
 | **Privacy** | No PII stored; no accounts; logs exclude raw question text |
 | **Compliance** | Every answer cited; no advice; no performance claims |
@@ -242,7 +239,7 @@ Priorities: **P0** = must ship, **P1** = should ship, **P2** = nice to have.
 
 ## 11. Constraints and compliance
 
-1. **Public sources only** — the 5 Groww URLs; no third-party blogs, no back-end
+1. **Public sources only** — the 25 HDFC/SEBI/AMFI URLs; no third-party blogs, no back-end
    screenshots.
 2. **No internal-link crawling** — the allowlist is the entire corpus.
 3. **No PII** — do not accept or store PAN, Aadhaar, account numbers, OTPs,
@@ -250,7 +247,7 @@ Priorities: **P0** = must ship, **P1** = should ship, **P2** = nice to have.
 4. **No performance claims** — never compute or compare returns; link the
    factsheet.
 5. **Clarity** — ≤3 sentences, plus `Last updated from sources:`.
-6. **Respect Groww's terms** — low request rate, local caching, no
+6. **Respect source-site terms** — low request rate, local caching, no
    redistribution of raw HTML.
 
 ---
@@ -272,7 +269,7 @@ No raw question text, no identifiers, no IP storage.
 
 | Milestone | Scope | Exit criteria |
 |---|---|---|
-| **M1 — Corpus** | Loader + parser for 5 pages | `documents.jsonl` covers all 5, tables intact |
+| **M1 — Corpus** | Loader + parser for 25 official pages | `documents.jsonl` covers all 25 approved pages |
 | **M2 — Index** | Chunking + embeddings + Chroma | Similarity sanity queries return correct chunks |
 | **M3 — Retrieval** | Retriever + CLI Q&A | Correct page retrieved for 30 eval questions |
 | **M4 — Answers** | Groq generation + guardrails | Citation accuracy ≥95%, refusals working |
@@ -283,7 +280,7 @@ No raw question text, no identifiers, no IP storage.
 
 ## 14. Dependencies
 
-- **Groww public pages** (content source, 5 URLs).
+- **Official HDFC AMC, SEBI, and AMFI pages** (content corpus, 25 URLs).
 - **Groq API** key + `qwen/qwen3.8-27b` model access.
 - **`all-MiniLM-L6-v2`** (sentence-transformers) — local inference.
 - **ChromaDB** — local persistent store.
@@ -295,7 +292,7 @@ No raw question text, no identifiers, no IP storage.
 
 | Risk | Impact | Mitigation |
 |---|---|---|
-| Groww markup changes | Ingestion breaks | Tolerant selectors, fail-loud build, cached HTML |
+| HDFC pages block command-line fetches | Source refresh can fail | Dated official extracts in `config/source_snapshots.yaml`; SEBI/AMFI fetched directly |
 | LLM hallucinates a number | Trust/compliance damage | Grounded prompt, citation whitelist, ≤3 sentences |
 | Advice slips through | Regulatory risk | Intent classifier + refusal template + eval set |
 | User pastes PII | Privacy breach | Pre-processing detection, no logging of raw text |
@@ -308,8 +305,7 @@ No raw question text, no identifiers, no IP storage.
 
 1. Should the assistant name the exact scheme when the question is ambiguous
    ("expense ratio?"), or ask a clarifying question first?
-2. Which educational link should refusals point to — AMC overview or a separate
-   SEBI/AMFI educational page (still official)?
+2. Advice and performance refusals link to the official HDFC factsheet directory.
 3. Is streaming the answer required for the demo, or is a typing indicator
    enough?
 4. Do we need a "last ingested" banner visible in the UI, beyond the per-answer
@@ -320,17 +316,14 @@ No raw question text, no identifiers, no IP storage.
 
 ## 17. Appendix
 
-### A. Sample answer (target format)
-> The expense ratio of HDFC Flexi Cap Fund Direct Growth is 0.76% per annum.
-> This is charged annually and reflected in the NAV.
-> Source: groww.in — HDFC Flexi Cap Direct Plan Growth · Last updated from
-> sources: 29 Nov 2026
+### A. Sample answers
+See `sample_qa.md` for current scheme facts, statement guidance, official source
+links, and snapshot dates.
 
 ### B. Sample refusal (target format)
-> I can only share factual scheme information, not whether to buy or sell.
-> For guidance on choosing funds, you can refer to the official HDFC Mutual
-> Fund overview.
-> Source: groww.in — HDFC Mutual Fund
+> I do facts, not investment advice. For official scheme details, see the HDFC
+> Mutual Fund factsheets.
+> Source: https://www.hdfcfund.com/mutual-funds/factsheets
 
 ### C. Glossary
 - **AMC** — Asset Management Company (here: HDFC Mutual Fund).

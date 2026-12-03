@@ -9,12 +9,12 @@ from dataclasses import asdict
 
 import pytest
 
-from api.guardrails import AMC_URL, sentence_count
+from api.guardrails import sentence_count
 from generation.answerer import Answer, answer, parse_response
 from retrieval.eval import EVAL_QUESTIONS
 from retrieval.retriever import Hit, retrieve_with_reason
 
-URL = "https://groww.in/mutual-funds/hdfc-large-cap-fund-direct-growth"
+URL = "https://www.hdfcfund.com/explore/mutual-funds/hdfc-large-cap-fund/direct"
 HITS = [
     Hit(
         chunk_id="abc123",
@@ -118,16 +118,23 @@ def test_performance_questions_are_refused(question: str) -> None:
     assert not re.search(r"\d+\.\d+%", result.text)
 
 
-def test_statement_question_gets_explicit_not_found() -> None:
+def test_statement_download_question_reaches_retrieval() -> None:
+    requested: list[str] = []
+
+    def statement_retriever(question: str) -> tuple[list[Hit], str]:
+        requested.append(question)
+        return HITS, ""
+
     result = answer(
         "How do I download a capital-gains statement?",
-        client=ExplodingClient(),
-        retriever=fake_retriever,
+        client=FakeClient(
+            [valid_response("The official page lists the statement download steps.")]
+        ),
+        retriever=statement_retriever,
     )
-    assert result.refused
-    assert result.reason == "statement"
-    assert "couldn't find that in the approved sources" in result.text
-    assert result.citation_url == AMC_URL
+    assert requested == ["How do I download a capital-gains statement?"]
+    assert not result.refused
+    assert result.citation_url == URL
 
 
 def test_out_of_scope_question_is_refused() -> None:

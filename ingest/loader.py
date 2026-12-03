@@ -1,6 +1,6 @@
 """Stage 1 - LOADING.
 
-Fetch the five allowlisted Groww pages, strip page chrome, and emit one
+Fetch the approved HDFC/SEBI/AMFI pages, strip page chrome, and emit one
 normalized document per page to ``artifacts/processed/documents.jsonl``.
 
 Design rules:
@@ -9,7 +9,7 @@ Design rules:
 - If any page fails, or a page is missing a required fact, the run fails.
   Partial corpora are never written.
 
-Extraction is structure-agnostic: Groww ships no ``<main>`` element and keeps
+Extraction is structure-agnostic: pages may use dynamic markup and keep
 key facts in leaf ``<div>``s, so the walker emits text for *any* block that has
 no block-level descendants. Facts are additionally pulled out by label
 (``config/labels.yaml``) into a ``facts`` map and a set of ``fact`` sections.
@@ -18,6 +18,7 @@ no block-level descendants. Facts are additionally pulled out by label
 from __future__ import annotations
 
 import argparse
+import html as html_module
 import json
 import logging
 import re
@@ -35,6 +36,7 @@ ROOT = Path(__file__).resolve().parent.parent
 CONFIG_PATH = ROOT / "config" / "corpus.yaml"
 LABELS_PATH = ROOT / "config" / "labels.yaml"
 EXTRACT_PATH = ROOT / "config" / "extract.yaml"
+SNAPSHOTS_PATH = ROOT / "config" / "source_snapshots.yaml"
 RAW_DIR = ROOT / "artifacts" / "raw"
 PROCESSED_DIR = ROOT / "artifacts" / "processed"
 
@@ -109,7 +111,7 @@ RETURN_COLUMN = re.compile(
     r"\breturns?\b|cagr|\b(1|3|5|10)\s*y\b|since inception|annualis", re.I
 )
 DEFINITION_MARKER = re.compile(r"a fee payable|a percentage of your capital", re.I)
-RISK_LEVEL = re.compile(r"^(very high|high|moderate|low|very low)\s+risk$", re.I)
+RISK_LEVEL = re.compile(r"^(very high|high|moderate|low|very low)(?:\s+risk)?$", re.I)
 LOCK_IN = re.compile(r"(\d+)\s*(?:y|yr|yrs|year|years)?\s*lock-?in|lock-?in[^\d]{0,25}(\d+)", re.I)
 
 MAX_FACT_VALUE = 90
@@ -169,6 +171,21 @@ def fetch_html(url: str, dest: Path, *, force: bool = False, timeout: float = 20
         for attempt in range(1, 4):
             try:
                 response = client.get(url)
+                snapshot = _snapshot_for(dest.stem)
+                page_text_size = len(
+                    BeautifulSoup(response.text, "lxml").get_text(" ", strip=True)
+                )
+                if snapshot and (response.status_code == 403 or page_text_size < 100):
+                    page_html = _render_snapshot_html(dest.stem, snapshot)
+                    dest.write_text(page_html, encoding="utf-8")
+                    fetched_at_path.write_text(snapshot["fetched_at"], encoding="utf-8")
+                    reason = (
+                        "publisher returned HTTP 403"
+                        if response.status_code == 403
+                        else "page returned an empty text shell"
+                    )
+                    log.info("snapshot    %s (%s)", dest.name, reason)
+                    return page_html
                 response.raise_for_status()
                 dest.write_text(response.text, encoding="utf-8")
                 fetched_at_path.write_text(
@@ -183,6 +200,24 @@ def fetch_html(url: str, dest: Path, *, force: bool = False, timeout: float = 20
                     time.sleep(2 * attempt)
 
     raise RuntimeError(f"could not fetch {url}: {last_error}")
+
+
+def _snapshot_for(document_id: str) -> dict[str, str] | None:
+    """Return a dated, official-page extract for sources that block HTTP clients."""
+    if not SNAPSHOTS_PATH.exists():
+        return None
+    data = yaml.safe_load(SNAPSHOTS_PATH.read_text(encoding="utf-8")) or {}
+    content = (data.get("snapshots") or {}).get(document_id)
+    if not content:
+        return None
+    return {"text": str(content), "fetched_at": str(data.get("fetched_at") or "")}
+
+
+def _render_snapshot_html(document_id: str, snapshot: dict[str, str]) -> str:
+    lines = [line.strip() for line in snapshot["text"].splitlines() if line.strip()]
+    paragraphs = "".join(f"<p>{html_module.escape(line)}</p>" for line in lines)
+    title = html_module.escape(document_id)
+    return f"<html><body><main><h1>{title}</h1>{paragraphs}</main></body></html>"
 
 
 # --------------------------------------------------------------------------
@@ -397,7 +432,11 @@ def _match_variant(
 
 def _contains_other_label(value: str, own_variant: str, index: dict) -> bool:
     lowered = value.lower()
-    return any(variant in lowered for variant in index if variant != own_variant)
+    return any(
+        re.search(rf"\b{re.escape(variant)}\b", lowered)
+        for variant in index
+        if variant != own_variant
+    )
 
 
 def _value_candidates(node, variant: str, index: dict) -> list[str]:
@@ -500,11 +539,16 @@ def extract_facts(soup: BeautifulSoup, label_config: dict) -> dict[str, str]:
         if values:
             collected.setdefault(canonical, []).extend(values[:3])
 
-    facts = {
-        field: _choose_value(field, candidates)
-        for field, candidates in collected.items()
-        if candidates
-    }
+    facts: dict[str, str] = {}
+    for fact_name, candidates in collected.items():
+        if fact_name == "expense_ratio":
+            candidates = [
+                value
+                for value in candidates
+                if re.fullmatch(r"\d+(?:\.\d+)?%?", value.strip())
+            ]
+        if candidates:
+            facts[fact_name] = _choose_value(fact_name, candidates)
     facts = {field: value for field, value in facts.items() if value}
 
     # Pattern facts that have no stable label on the page.
@@ -577,8 +621,12 @@ def parse_document(html: str, entry: dict, *, label_config: dict | None = None,
             char_count,
         )
         body = soup.body or soup
-        sections = [Section("Overview", _clean(body.get_text("\n")), "text")]
-        char_count = len(sections[0].text)
+        preserved_facts = [section for section in sections if section.kind == "fact"]
+        if preserved_facts:
+            sections = preserved_facts
+        else:
+            sections = [Section("Overview", _clean(body.get_text("\n")), "text")]
+        char_count = sum(len(section.text) for section in sections)
 
     return Document(
         id=entry["id"],
@@ -596,7 +644,7 @@ def parse_document(html: str, entry: dict, *, label_config: dict | None = None,
 
 def required_facts_for(document: Document, label_config: dict) -> list[str]:
     required: list[str] = []
-    if document.category != "AMC":
+    if document.category in {"Large Cap", "Flexi Cap", "ELSS", "Mid Cap"}:
         required += list(label_config["required"].get("scheme", []))
     required += list(label_config["required"].get(document.category, []))
     return required
@@ -639,6 +687,20 @@ def load_corpus(*, force: bool = False) -> list[Document]:
             overrides=overrides,
             fetched_at=fetched_at,
         )
+        if document.char_count < 100:
+            snapshot = _snapshot_for(entry["id"])
+            if snapshot:
+                html = _render_snapshot_html(entry["id"], snapshot)
+                destination.write_text(html, encoding="utf-8")
+                fetched_at = snapshot["fetched_at"]
+                fetched_at_path.write_text(fetched_at, encoding="utf-8")
+                document = parse_document(
+                    html,
+                    entry,
+                    label_config=label_config,
+                    overrides=overrides,
+                    fetched_at=fetched_at,
+                )
         assert_facts(document, label_config)
         documents.append(document)
 

@@ -23,7 +23,7 @@ from ui_styles import CSS
 ROOT = Path(__file__).resolve().parent
 AMC = "HDFC Mutual Fund"
 AMFI_URL = "https://www.amfiindia.com/investor-corner"
-SOURCE_URL = "https://groww.in/mutual-funds/amc/hdfc-mutual-funds"
+SOURCE_URL = "https://www.hdfcfund.com/explore/mutual-funds"
 SHIELD_SVG = (
     '<svg width="16" height="18" viewBox="0 0 16 18" aria-hidden="true">'
     '<path d="M8 1 15 4v5c0 4-3 7-7 8-4-1-7-4-7-8V4L8 1Z" fill="#00B386"/>'
@@ -371,7 +371,9 @@ if not st.session_state.messages:
 
     # Example questions are real buttons in the keyed examples container.
     with st.container(horizontal=True, wrap=True, key="examples", gap="small"):
-        for index, (label, question) in enumerate(zip(EXAMPLE_LABELS, EXAMPLES)):
+        for index, (label, question) in enumerate(
+            zip(EXAMPLE_LABELS, EXAMPLES, strict=True)
+        ):
             if st.button(label, key=f"example_{index}", type="secondary"):
                 st.session_state.pending_question = question
                 st.rerun()

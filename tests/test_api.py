@@ -64,12 +64,12 @@ def test_health_degrades_without_index(monkeypatch: pytest.MonkeyPatch) -> None:
     assert client.get("/api/health").json()["status"] == "degraded"
 
 
-def test_corpus_lists_five_pages() -> None:
+def test_corpus_lists_25_official_pages() -> None:
     response = client.get("/api/corpus")
     assert response.status_code == 200
     pages = response.json()["pages"]
-    assert len(pages) == 5
-    assert all(page["url"].startswith("https://groww.in/") for page in pages)
+    assert len(pages) == 25
+    assert all(page["url"].startswith("https://") for page in pages)
 
 
 def test_chat_returns_cited_answer(monkeypatch: pytest.MonkeyPatch) -> None:

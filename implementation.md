@@ -565,3 +565,32 @@ generator and does not validate current source facts or live model behavior.
 | Refusal leaks advice | 5 | Template-only refusals, no free generation |
 | UI feels generic | 7 | Groww visual language, real spacing pass |
 | Metrics overfit to eval set | 8 | Hold back 10 questions written last |
+
+---
+
+## Milestone extension — official-source FAQ corpus (2026-12-03)
+
+The original Groww-based, five-page prototype has been extended for the current
+milestone. The selected product remains Groww; the FAQ corpus now covers HDFC
+Mutual Fund's Large Cap, Flexi Cap, ELSS Tax Saver, and Mid Cap schemes in both
+Regular and Direct plans, using 25 official HDFC AMC, SEBI, and AMFI URLs.
+
+Deliverables: `sources.csv`, `sample_qa.md`, the updated README and disclaimer,
+and the frozen source list in `config/corpus.yaml`. The corpus rebuild produced
+25 documents and 71 chunks. Scheme snapshots include expense ratio, exit load,
+minimum SIP, riskometer, benchmark, and ELSS lock-in facts. Statement-download
+questions now retrieve the official HDFC statement guidance.
+
+Validation: retrieval evaluation 30/30; the 39-question answer/refusal set has
+100% citation, retrieval, sentence, and refusal metrics, with no PII leaks or
+performance claims. `pytest` and `ruff check .` pass. The dated report is
+`eval/results/2026-12-03.json`.
+
+HDFC's public HTML pages return HTTP 403 to the server-side fetcher, so concise
+dated extracts captured from the official HDFC pages are stored in
+`config/source_snapshots.yaml`. SEBI and AMFI HTML is fetched directly. Refresh
+the HDFC extracts from the official pages when their published facts change.
+
+The existing Streamlit deployment and GitHub repository remain the delivery
+targets. Push the rebuilt corpus/index and code to `main`, then confirm the
+Streamlit app has completed its deployment before sharing the updated prototype.

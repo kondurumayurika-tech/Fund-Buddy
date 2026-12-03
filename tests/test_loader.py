@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import re
+from urllib.parse import urlparse
 
 import pytest
 import yaml
@@ -36,22 +37,39 @@ def documents() -> list[dict]:
 
 
 def scheme_docs() -> list[dict]:
-    return [doc for doc in documents() if doc["category"] != "AMC"]
+    scheme_categories = {"Large Cap", "Flexi Cap", "ELSS", "Mid Cap"}
+    return [doc for doc in documents() if doc["category"] in scheme_categories]
 
 
-def test_corpus_is_frozen_to_five_pages() -> None:
+def test_corpus_has_25_official_pages_and_four_schemes() -> None:
     entries = corpus()
-    assert len(entries) == 5
-    assert len({entry["id"] for entry in entries}) == 5
+    assert len(entries) == 25
+    assert len({entry["id"] for entry in entries}) == 25
     for entry in entries:
-        assert entry["url"].startswith("https://groww.in/")
+        assert entry["url"].startswith("https://")
         assert entry["scheme"]
+        assert urlparse(entry["url"]).hostname in {
+            "www.hdfcfund.com",
+            "hdfcfund.com",
+            "investor.sebi.gov.in",
+            "www.sebi.gov.in",
+            "sebi.gov.in",
+            "www.amfiindia.com",
+            "amfiindia.com",
+        }
     assert {entry["category"] for entry in entries} == {
-        "AMC",
-        "Large Cap",
-        "Flexi Cap",
-        "ELSS",
-        "Mid Cap",
+        "AMC", "Reference", "Large Cap", "Flexi Cap", "ELSS", "Mid Cap"
+    }
+    scheme_categories = {"Large Cap", "Flexi Cap", "ELSS", "Mid Cap"}
+    assert {
+        entry["scheme"]
+        for entry in entries
+        if entry["category"] in scheme_categories
+    } == {
+        "HDFC Large Cap Fund",
+        "HDFC Flexi Cap Fund",
+        "HDFC ELSS - Tax Saver Fund",
+        "HDFC Mid Cap Fund",
     }
 
 
@@ -89,7 +107,7 @@ def test_performance_columns_are_dropped() -> None:
 
 
 def test_parse_document_shape() -> None:
-    entry = next(item for item in corpus() if item["id"] == "hdfc-large-cap")
+    entry = next(item for item in corpus() if item["id"] == "hdfc-large-cap-regular")
     if not (RAW / f"{entry['id']}.html").exists():
         pytest.skip("run `python -m ingest.pipeline` first")
     html = (RAW / f"{entry['id']}.html").read_text(encoding="utf-8")
@@ -98,9 +116,9 @@ def test_parse_document_shape() -> None:
 
     assert document.id == entry["id"]
     assert document.url == entry["url"]
-    assert document.fetched_at.endswith("+00:00")
+    assert document.fetched_at.startswith("2026-12-03T")
     assert document.sections
-    assert document.char_count > 3000
+    assert document.char_count > 100
     for section in document.sections:
         assert "<script" not in section.text.lower()
         assert section.kind in {"text", "table", "list", "fact"}
@@ -108,7 +126,8 @@ def test_parse_document_shape() -> None:
 
 def test_scheme_facts_present() -> None:
     for document in scheme_docs():
-        assert {"expense_ratio", "exit_load", "min_sip", "benchmark"} <= set(document["facts"]), (
+        required = {"expense_ratio", "exit_load", "min_sip", "benchmark", "risk_level"}
+        assert required <= set(document["facts"]), (
             f"{document['id']} is missing a required fact"
         )
         if document["category"] == "ELSS":
@@ -120,8 +139,6 @@ def test_fact_values_are_well_formed() -> None:
         facts = document["facts"]
         assert re.fullmatch(r"\d+(\.\d+)?%", facts["expense_ratio"]), document["id"]
         assert "₹" in facts["min_sip"], document["id"]
-        assert "₹" in facts["fund_size"], document["id"]
-        assert "₹" in facts["nav"], document["id"]
         assert len(facts["benchmark"]) > 5, document["id"]
         assert facts["exit_load"], document["id"]
         assert "risk" in facts["risk_level"].lower(), document["id"]

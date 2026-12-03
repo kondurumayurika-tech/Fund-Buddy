@@ -13,21 +13,39 @@ aliases:
     - hdfc amc
     - hdfc asset management
     - amc overview
-  hdfc-large-cap:
+  hdfc-large-cap-direct:
     - hdfc large cap
     - large cap fund
     - large cap
-  hdfc-flexi-cap:
+  hdfc-large-cap-regular:
+    - hdfc large cap
+    - large cap fund
+    - large cap
+  hdfc-flexi-cap-direct:
     - hdfc flexi cap
     - hdfc equity fund
     - flexi cap
     - equity fund
-  hdfc-elss:
+  hdfc-flexi-cap-regular:
+    - hdfc flexi cap
+    - hdfc equity fund
+    - flexi cap
+    - equity fund
+  hdfc-elss-direct:
     - hdfc elss
     - elss
     - tax saver
     - tax saving fund
-  hdfc-mid-cap:
+  hdfc-elss-regular:
+    - hdfc elss
+    - elss
+    - tax saver
+    - tax saving fund
+  hdfc-mid-cap-direct:
+    - hdfc mid cap
+    - mid cap fund
+    - mid cap
+  hdfc-mid-cap-regular:
     - hdfc mid cap
     - mid cap fund
     - mid cap

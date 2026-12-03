@@ -1,39 +1,179 @@
-# Frozen allowlist for the FAQ assistant.
-# These are the ONLY pages the pipeline may ever fetch.
-# Do not add internal links, other AMCs, or third-party sources.
+# The 25 approved source pages for the HDFC Mutual Fund FAQ assistant.
+# Scheme facts come from HDFC AMC pages; general rules and guidance come from
+# HDFC AMC, SEBI, and AMFI. No Groww pages or other third-party sources.
 
 corpus:
   - id: hdfc-amc-overview
-    url: https://groww.in/mutual-funds/amc/hdfc-mutual-funds
-    page_title: AMC overview - HDFC Mutual Fund
+    url: https://www.hdfcfund.com/explore/mutual-funds
+    page_title: HDFC Mutual Fund schemes
     scheme: HDFC Mutual Fund
     plan: null
     category: AMC
 
-  - id: hdfc-large-cap
-    url: https://groww.in/mutual-funds/hdfc-large-cap-fund-direct-growth
-    page_title: HDFC Large Cap Fund Direct Growth
+  - id: hdfc-large-cap-regular
+    url: https://www.hdfcfund.com/explore/mutual-funds/hdfc-large-cap-fund/regular
+    page_title: HDFC Large Cap Fund - Regular Plan
     scheme: HDFC Large Cap Fund
-    plan: Direct Growth
+    plan: Regular
     category: Large Cap
 
-  - id: hdfc-flexi-cap
-    url: https://groww.in/mutual-funds/hdfc-equity-fund-direct-growth
-    page_title: HDFC Flexi Cap Direct Plan Growth
+  - id: hdfc-flexi-cap-regular
+    url: https://www.hdfcfund.com/explore/mutual-funds/hdfc-flexi-cap-fund/regular
+    page_title: HDFC Flexi Cap Fund - Regular Plan
     scheme: HDFC Flexi Cap Fund
-    plan: Direct Growth
+    plan: Regular
     category: Flexi Cap
 
-  - id: hdfc-elss
-    url: https://groww.in/mutual-funds/hdfc-elss-tax-saver-fund-direct-plan-growth
-    page_title: HDFC ELSS Tax Saver Fund Direct Plan Growth
-    scheme: HDFC ELSS Tax Saver Fund
-    plan: Direct Growth
+  - id: hdfc-elss-regular
+    url: https://www.hdfcfund.com/explore/mutual-funds/hdfc-elss-tax-saver-fund/regular
+    page_title: HDFC ELSS - Tax Saver Fund - Regular Plan
+    scheme: HDFC ELSS - Tax Saver Fund
+    plan: Regular
     category: ELSS
 
-  - id: hdfc-mid-cap
-    url: https://groww.in/mutual-funds/hdfc-mid-cap-fund-direct-growth
-    page_title: HDFC Mid Cap Fund Direct Growth
+  - id: hdfc-mid-cap-regular
+    url: https://www.hdfcfund.com/explore/mutual-funds/hdfc-mid-cap-fund/regular
+    page_title: HDFC Mid Cap Fund - Regular Plan
     scheme: HDFC Mid Cap Fund
-    plan: Direct Growth
+    plan: Regular
     category: Mid Cap
+
+  - id: hdfc-large-cap-direct
+    url: https://www.hdfcfund.com/explore/mutual-funds/hdfc-large-cap-fund/direct
+    page_title: HDFC Large Cap Fund - Direct Plan
+    scheme: HDFC Large Cap Fund
+    plan: Direct
+    category: Large Cap
+
+  - id: hdfc-flexi-cap-direct
+    url: https://www.hdfcfund.com/explore/mutual-funds/hdfc-flexi-cap-fund/direct
+    page_title: HDFC Flexi Cap Fund - Direct Plan
+    scheme: HDFC Flexi Cap Fund
+    plan: Direct
+    category: Flexi Cap
+
+  - id: hdfc-elss-direct
+    url: https://www.hdfcfund.com/explore/mutual-funds/hdfc-elss-tax-saver-fund/direct
+    page_title: HDFC ELSS - Tax Saver Fund - Direct Plan
+    scheme: HDFC ELSS - Tax Saver Fund
+    plan: Direct
+    category: ELSS
+
+  - id: hdfc-mid-cap-direct
+    url: https://www.hdfcfund.com/explore/mutual-funds/hdfc-mid-cap-fund/direct
+    page_title: HDFC Mid Cap Fund - Direct Plan
+    scheme: HDFC Mid Cap Fund
+    plan: Direct
+    category: Mid Cap
+
+  - id: hdfc-factsheets
+    url: https://www.hdfcfund.com/mutual-funds/factsheets
+    page_title: HDFC Mutual Fund factsheets
+    scheme: HDFC Mutual Fund
+    plan: null
+    category: Reference
+
+  - id: hdfc-kim-library
+    url: https://www.hdfcfund.com/mutual-funds/fund-documents/kim
+    page_title: HDFC Mutual Fund Key Information Memoranda
+    scheme: HDFC Mutual Fund
+    plan: null
+    category: Reference
+
+  - id: hdfc-scheme-summary
+    url: https://www.hdfcfund.com/mutual-funds/fund-documents/scheme-summary
+    page_title: HDFC Mutual Fund scheme summaries
+    scheme: HDFC Mutual Fund
+    plan: null
+    category: Reference
+
+  - id: hdfc-statutory-disclosures
+    url: https://www.hdfcfund.com/statutory-disclosure
+    page_title: HDFC Mutual Fund statutory disclosures and SIDs
+    scheme: HDFC Mutual Fund
+    plan: null
+    category: Reference
+
+  - id: hdfc-statement-request
+    url: https://www.hdfcfund.com/services/additional-info/request-statement
+    page_title: Request an HDFC Mutual Fund statement
+    scheme: HDFC Mutual Fund
+    plan: null
+    category: Reference
+
+  - id: hdfc-cas-download
+    url: https://www.hdfcfund.com/services/consolidated-account-statement
+    page_title: Download an HDFC Mutual Fund consolidated account statement
+    scheme: HDFC Mutual Fund
+    plan: null
+    category: Reference
+
+  - id: hdfc-capital-gains-guide
+    url: https://www.hdfcfund.com/learn/blog/how-get-capital-gain-statement-mutual-fund-schemes-india
+    page_title: HDFC guide to mutual fund capital gains statements
+    scheme: HDFC Mutual Fund
+    plan: null
+    category: Reference
+
+  - id: hdfc-online-services
+    url: https://www.hdfcfund.com/information/online-services-investors
+    page_title: HDFC Mutual Fund online investor services
+    scheme: HDFC Mutual Fund
+    plan: null
+    category: Reference
+
+  - id: hdfc-sip-faq
+    url: https://www.hdfcfund.com/services/faqs/systematic-investment-plan
+    page_title: HDFC Mutual Fund systematic investment plan FAQ
+    scheme: HDFC Mutual Fund
+    plan: null
+    category: Reference
+
+  - id: hdfc-smart-statement-faq
+    url: https://www.hdfcfund.com/services/faqs/smart-account-statement
+    page_title: HDFC Mutual Fund smart account statement FAQ
+    scheme: HDFC Mutual Fund
+    plan: null
+    category: Reference
+
+  - id: sebi-riskometer
+    url: https://investor.sebi.gov.in/riskometer.html
+    page_title: SEBI investor guide to the Riskometer
+    scheme: HDFC Mutual Fund
+    plan: null
+    category: Reference
+
+  - id: sebi-expense-risk-disclosure
+    url: https://www.sebi.gov.in/legal/circulars/nov-2024/disclosure-of-expenses-half-yearly-returns-yield-and-risk-o-meter-of-schemes-of-mutual-funds_88230.html
+    page_title: SEBI disclosure circular for mutual fund expenses and Riskometer
+    scheme: HDFC Mutual Fund
+    plan: null
+    category: Reference
+
+  - id: amfi-ter
+    url: https://www.amfiindia.com/ter-of-mf-schemes
+    page_title: AMFI total expense ratio data for mutual fund schemes
+    scheme: HDFC Mutual Fund
+    plan: null
+    category: Reference
+
+  - id: amfi-investor-service
+    url: https://www.amfiindia.com/investor/become-mf-distributor?zoneName=InvestorService
+    page_title: AMFI investor service FAQs
+    scheme: HDFC Mutual Fund
+    plan: null
+    category: Reference
+
+  - id: amfi-consolidated-account-statement
+    url: https://www.amfiindia.com/investor/become-mf-distributor?zoneName=consolidatedAcct
+    page_title: AMFI consolidated account statement information
+    scheme: HDFC Mutual Fund
+    plan: null
+    category: Reference
+
+  - id: amfi-elss-category
+    url: https://www.amfiindia.com/investor/knowledge-center-info?zoneName=CategorizationOfMutualFundSchemes
+    page_title: AMFI mutual fund categories and ELSS overview
+    scheme: HDFC Mutual Fund
+    plan: null
+    category: Reference

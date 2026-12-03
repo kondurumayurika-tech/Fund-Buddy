@@ -33,8 +33,8 @@ def test_chroma_metadata_has_no_none_values() -> None:
     for chunk in sample_chunks():
         metadata = chroma_metadata(chunk)
         assert all(isinstance(value, str) for value in metadata.values())
-        assert metadata["url"].startswith("https://groww.in/")
-        assert metadata["plan"] in ("Direct Growth", "")
+        assert metadata["url"].startswith("https://")
+        assert metadata["plan"] in ("Direct", "Regular", "")
 
 
 def test_chroma_metadata_handles_missing_plan() -> None:
