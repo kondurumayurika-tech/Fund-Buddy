@@ -171,6 +171,8 @@ See `implementation.md` for tasks, gates and estimates.
 
 - Public sources only — the 25 official URLs in `config/corpus.yaml`, nothing else.
 - Every answer carries exactly one citation from the retrieved context.
+- General definitions for expense ratio, SIP and exit load use approved AMFI,
+  HDFC and SEBI sources respectively.
 - Answers ≤ 3 sentences, plus `Last updated from sources: <date>`.
 - No advice, no return calculations, no performance claims.
 - No PII accepted or stored (PAN, Aadhaar, account numbers, OTPs, emails, phones).
@@ -192,7 +194,7 @@ See `implementation.md` for tasks, gates and estimates.
 | `python -m ingest.inspect "<term>"` | Keyword search across sections |
 | `python -m eval.run_eval` | Golden-set metrics + dated `eval/results/*.json` |
 | `python -m scripts.demo` | Stage-by-stage walkthrough with real data |
-| `pytest` | Offline tests (latest: 66 passed, 5 skipped) |
+| `pytest` | Offline tests (latest: 72 passed, 5 skipped) |
 | `RUN_MODEL_TESTS=1 pytest` | Include live index/model integration tests |
 | `ruff check .` | Lint |
 
@@ -218,7 +220,7 @@ See `implementation.md` for tasks, gates and estimates.
   sources, then publish the rebuilt artifacts. Fetch dates are shown with answers.
 - The latest offline report (`eval/results/2026-12-03.json`) has 100% retrieval,
   citation, sentence, and refusal metrics, with 0 PII leaks and performance
-  claims. Its p95 latency is 136.5 ms.
+  claims. Its p95 latency is 174.1 ms.
 
 ---
 

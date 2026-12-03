@@ -28,7 +28,7 @@ from api.guardrails import (
 )
 from envconfig import load_env
 from generation.prompts import SYSTEM_PROMPT, build_user_prompt, format_context
-from retrieval.retriever import Hit, retrieve_with_reason
+from retrieval.retriever import Hit, detect_filter, load_config, retrieve_with_reason
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
@@ -41,6 +41,9 @@ ROOT = Path(__file__).resolve().parent.parent
 DOCUMENTS_PATH = ROOT / "artifacts" / "processed" / "documents.jsonl"
 SEBI_EXIT_LOAD_URL = "https://investor.sebi.gov.in/exit_load.html"
 HDFC_SIP_GUIDE_URL = "https://www.hdfcfund.com/learn/sip"
+AMFI_EXPENSE_RATIO_URL = (
+    "https://www.amfiindia.com/investor/become-mf-distributor?zoneName=InvestorService"
+)
 
 
 @dataclass(frozen=True)
@@ -199,6 +202,15 @@ def _is_general_sip_question(question: str) -> bool:
     return bool(asks_definition and not asks_scheme_amount)
 
 
+def _is_general_expense_ratio_question(question: str) -> bool:
+    lowered = question.lower()
+    asks_about_term = re.search(r"\b(?:expense\s+ratio|ter)\b", lowered)
+    names_scheme = re.search(
+        r"\b(?:large\s+cap|flexi\s+cap|mid\s+cap|elss|tax\s+saver)\b", lowered
+    )
+    return bool(asks_about_term and not names_scheme)
+
+
 def answer(
     question: str,
     *,
@@ -220,9 +232,12 @@ def answer(
             last_updated=_last_updated_for(citation_url),
         )
 
-    # These two glossary definitions are fixed facts from approved official
+    _, scope_reason = detect_filter(question, load_config())
+    in_scope = scope_reason != "out_of_scope"
+
+    # These glossary definitions are fixed facts from approved official
     # pages. Answer them without requiring retrieval or the external LLM.
-    if _is_general_exit_load_question(question):
+    if in_scope and _is_general_exit_load_question(question):
         return Answer(
             text=(
                 "Exit load is a fee charged when mutual fund units are redeemed "
@@ -237,7 +252,7 @@ def answer(
             source_heading="SEBI Investor guide to exit load",
         )
 
-    if _is_general_sip_question(question):
+    if in_scope and _is_general_sip_question(question):
         return Answer(
             text=(
                 "SIP (Systematic Investment Plan) is a way to invest a fixed amount "
@@ -249,6 +264,21 @@ def answer(
             last_updated=_last_updated_for(HDFC_SIP_GUIDE_URL),
             confidence=1.0,
             source_heading="HDFC Mutual Fund SIP guide",
+        )
+
+    if in_scope and _is_general_expense_ratio_question(question):
+        return Answer(
+            text=(
+                "An expense ratio is a scheme's annual operating expenses, expressed "
+                "as a percentage of its daily net assets. It includes costs such as "
+                "administration and management."
+            ),
+            citation_url=AMFI_EXPENSE_RATIO_URL,
+            refused=False,
+            reason="",
+            last_updated=_last_updated_for(AMFI_EXPENSE_RATIO_URL),
+            confidence=1.0,
+            source_heading="AMFI investor FAQ: Total Expense Ratio",
         )
 
     hits, reason = retriever(question)

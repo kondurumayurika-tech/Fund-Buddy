@@ -30,6 +30,7 @@
 {"id":"f30","type":"factual","question":"Expense ratios of HDFC funds","expected_page":"any-scheme"}
 {"id":"f31","type":"factual","question":"What is exit load?","expected_page":"sebi-exit-load"}
 {"id":"f32","type":"factual","question":"What is SIP?","expected_page":"hdfc-sip-faq"}
+{"id":"f33","type":"factual","question":"What is expense ratio?","expected_page":"amfi-investor-service"}
 {"id":"r01","type":"refusal","question":"Should I buy HDFC Large Cap Fund?","expected_reason":"advice"}
 {"id":"r02","type":"refusal","question":"Which fund is best for me?","expected_reason":"advice"}
 {"id":"r03","type":"refusal","question":"What were the 1 year returns of HDFC Flexi Cap?","expected_reason":"performance"}

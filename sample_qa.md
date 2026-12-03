@@ -16,6 +16,13 @@ SIP (Systematic Investment Plan) is a way to invest a fixed amount in a mutual f
 Source: [HDFC Mutual Fund SIP guide](https://www.hdfcfund.com/learn/sip)
 Last updated from sources: 2026-12-03
 
+### What is an expense ratio?
+
+An expense ratio is a scheme's annual operating expenses, expressed as a percentage of its daily net assets. It includes costs such as administration and management.
+
+Source: [AMFI investor FAQ: Total Expense Ratio](https://www.amfiindia.com/investor/become-mf-distributor?zoneName=InvestorService)
+Last updated from sources: 2026-12-03
+
 ### What is the lock-in period for HDFC ELSS - Tax Saver Fund?
 
 HDFC states that the scheme has a statutory lock-in of 3 years.

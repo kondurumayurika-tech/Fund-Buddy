@@ -124,6 +124,21 @@ def test_general_sip_question_uses_hdfc_definition() -> None:
     assert result.last_updated == "Last updated from sources: 2026-12-03"
 
 
+def test_general_expense_ratio_question_uses_amfi_definition() -> None:
+    result = answer(
+        "What is expense ratio?",
+        client=ExplodingClient(),
+        retriever=exploding_retriever,
+    )
+
+    assert not result.refused
+    assert result.text.startswith("An expense ratio is a scheme's annual operating expenses")
+    assert result.citation_url == (
+        "https://www.amfiindia.com/investor/become-mf-distributor?zoneName=InvestorService"
+    )
+    assert result.last_updated == "Last updated from sources: 2026-12-03"
+
+
 @pytest.mark.parametrize(
     "question",
     [
