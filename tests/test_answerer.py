@@ -51,6 +51,10 @@ def fake_retriever(question: str) -> tuple[list[Hit], str]:
     return HITS, ""
 
 
+def exploding_retriever(question: str) -> tuple[list[Hit], str]:
+    raise AssertionError("glossary definitions must not depend on retrieval")
+
+
 def valid_response(answer_text: str = "The expense ratio is 0.99% with a ₹100 minimum SIP.") -> str:
     return json.dumps(
         {"answer": answer_text, "citation_url": URL, "confidence": 0.91},
@@ -91,44 +95,24 @@ def test_single_fact_question_returns_only_the_requested_fact() -> None:
 
 
 def test_general_exit_load_question_uses_sebi_definition() -> None:
-    sebi_hit = Hit(
-        chunk_id="sebi-exit-load",
-        text="SEBI Investor > What is Exit Load? Exit load is a fee when units are redeemed early.",
-        score=0.9,
-        url="https://investor.sebi.gov.in/exit_load.html",
-        heading="What is Exit Load?",
-        scheme="HDFC Mutual Fund",
-        fetched_at="2026-12-03T00:00:00+05:30",
-        category="Reference",
-    )
     result = answer(
         "What is exit load?",
         client=ExplodingClient(),
-        retriever=lambda question: ([sebi_hit], ""),
+        retriever=exploding_retriever,
     )
 
     assert not result.refused
     assert result.text.startswith("Exit load is a fee charged")
     assert "expense ratio" not in result.text.lower()
-    assert result.citation_url == sebi_hit.url
+    assert result.citation_url == "https://investor.sebi.gov.in/exit_load.html"
     assert result.last_updated == "Last updated from sources: 2026-12-03"
 
 
 def test_general_sip_question_uses_hdfc_definition() -> None:
-    sip_hit = Hit(
-        chunk_id="hdfc-sip-faq",
-        text="HDFC Mutual Fund defines SIP as investing a fixed amount regularly.",
-        score=0.9,
-        url="https://www.hdfcfund.com/learn/sip",
-        heading="Overview",
-        scheme="HDFC Mutual Fund",
-        fetched_at="2026-12-03T00:00:00+05:30",
-        category="Reference",
-    )
     result = answer(
         "What is SIP?",
         client=ExplodingClient(),
-        retriever=lambda question: ([sip_hit], ""),
+        retriever=exploding_retriever,
     )
 
     assert not result.refused
@@ -136,7 +120,7 @@ def test_general_sip_question_uses_hdfc_definition() -> None:
         "SIP (Systematic Investment Plan) is a way to invest a fixed amount "
         "in a mutual fund scheme at regular intervals."
     )
-    assert result.citation_url == sip_hit.url
+    assert result.citation_url == "https://www.hdfcfund.com/learn/sip"
     assert result.last_updated == "Last updated from sources: 2026-12-03"
 
 

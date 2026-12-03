@@ -220,6 +220,37 @@ def answer(
             last_updated=_last_updated_for(citation_url),
         )
 
+    # These two glossary definitions are fixed facts from approved official
+    # pages. Answer them without requiring retrieval or the external LLM.
+    if _is_general_exit_load_question(question):
+        return Answer(
+            text=(
+                "Exit load is a fee charged when mutual fund units are redeemed "
+                "before a specified period. The applicable charge depends on the "
+                "scheme's terms and when the units are redeemed."
+            ),
+            citation_url=SEBI_EXIT_LOAD_URL,
+            refused=False,
+            reason="",
+            last_updated=_last_updated_for(SEBI_EXIT_LOAD_URL),
+            confidence=1.0,
+            source_heading="SEBI Investor guide to exit load",
+        )
+
+    if _is_general_sip_question(question):
+        return Answer(
+            text=(
+                "SIP (Systematic Investment Plan) is a way to invest a fixed amount "
+                "in a mutual fund scheme at regular intervals."
+            ),
+            citation_url=HDFC_SIP_GUIDE_URL,
+            refused=False,
+            reason="",
+            last_updated=_last_updated_for(HDFC_SIP_GUIDE_URL),
+            confidence=1.0,
+            source_heading="HDFC Mutual Fund SIP guide",
+        )
+
     hits, reason = retriever(question)
     if not hits:
         if reason == "out_of_scope":
@@ -237,39 +268,6 @@ def answer(
             reason=reason or "no_context",
             last_updated=_last_updated_for(AMC_URL),
         )
-
-    if _is_general_exit_load_question(question):
-        definition_hit = next((hit for hit in hits if hit.url == SEBI_EXIT_LOAD_URL), None)
-        if definition_hit:
-            return Answer(
-                text=(
-                    "Exit load is a fee charged when mutual fund units are redeemed "
-                    "before a specified period. The applicable charge depends on the "
-                    "scheme's terms and when the units are redeemed."
-                ),
-                citation_url=definition_hit.url,
-                refused=False,
-                reason="",
-                last_updated=f"Last updated from sources: {definition_hit.fetched_at[:10]}",
-                confidence=1.0,
-                source_heading=definition_hit.heading,
-            )
-
-    if _is_general_sip_question(question):
-        definition_hit = next((hit for hit in hits if hit.url == HDFC_SIP_GUIDE_URL), None)
-        if definition_hit:
-            return Answer(
-                text=(
-                    "SIP (Systematic Investment Plan) is a way to invest a fixed amount "
-                    "in a mutual fund scheme at regular intervals."
-                ),
-                citation_url=definition_hit.url,
-                refused=False,
-                reason="",
-                last_updated=f"Last updated from sources: {definition_hit.fetched_at[:10]}",
-                confidence=1.0,
-                source_heading=definition_hit.heading,
-            )
 
     # Key-fact chunks intentionally contain several facts for efficient
     # retrieval. When the user asks for one named fact, return only that line
