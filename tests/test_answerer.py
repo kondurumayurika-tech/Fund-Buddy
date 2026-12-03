@@ -68,6 +68,28 @@ def test_grounded_answer_has_citation_and_timestamp() -> None:
     assert sentence_count(result.text) <= 3
 
 
+def test_single_fact_question_returns_only_the_requested_fact() -> None:
+    fact_hit = Hit(
+        chunk_id="fact123",
+        text="HDFC Large Cap Fund > Key facts\nExpense ratio: 0.99%\nMinimum SIP: INR 100",
+        score=0.9,
+        url=URL,
+        heading="Key facts",
+        scheme="HDFC Large Cap Fund",
+        fetched_at="2026-11-29T06:04:55+00:00",
+    )
+    result = answer(
+        "What is the minimum SIP for HDFC Large Cap Fund?",
+        client=ExplodingClient(),
+        retriever=lambda question: ([fact_hit], ""),
+    )
+
+    assert result.text == "The minimum SIP is INR 100."
+    assert "expense ratio" not in result.text.lower()
+    assert result.citation_url == URL
+    assert result.last_updated == "Last updated from sources: 2026-11-29"
+
+
 @pytest.mark.parametrize(
     "question",
     [

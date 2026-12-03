@@ -140,6 +140,43 @@ def _fallback(hit: Hit) -> dict:
     }
 
 
+_FACT_INTENTS: tuple[tuple[str, tuple[str, ...], tuple[str, ...]], ...] = (
+    ("expense ratio", ("expense ratio", "ter"), ("expense ratio",)),
+    ("exit load", ("exit load",), ("exit load",)),
+    ("minimum SIP", ("minimum sip", "min sip", "sip amount"), ("minimum SIP",)),
+    ("lock-in period", ("lock-in", "lock in", "lockin"), ("lock-in",)),
+    ("risk level", ("riskometer", "risk level", "risk category"), ("risk level", "riskometer")),
+    ("benchmark", ("benchmark",), ("benchmark",)),
+)
+
+
+def _single_requested_fact(question: str, hits: list[Hit]) -> tuple[str, Hit] | None:
+    """Extract one explicitly requested scheme fact from a retrieved source chunk."""
+    lowered = question.lower()
+    intent = next(
+        (
+            (answer_label, source_labels)
+            for answer_label, aliases, source_labels in _FACT_INTENTS
+            if any(re.search(rf"\b{re.escape(alias)}\b", lowered) for alias in aliases)
+        ),
+        None,
+    )
+    if intent is None:
+        return None
+
+    answer_label, source_labels = intent
+    label_pattern = "|".join(re.escape(label) for label in source_labels)
+    fact_pattern = re.compile(
+        rf"(?:^|\n)\s*(?:{label_pattern})\s*:\s*([^\r\n]+)", re.IGNORECASE
+    )
+    for hit in hits:
+        match = fact_pattern.search(hit.text)
+        if match:
+            value = match.group(1).strip()
+            return f"The {answer_label} is {value}.", hit
+    return None
+
+
 def answer(
     question: str,
     *,
@@ -177,6 +214,22 @@ def answer(
             refused=True,
             reason=reason or "no_context",
             last_updated=_last_updated_for(AMC_URL),
+        )
+
+    # Key-fact chunks intentionally contain several facts for efficient
+    # retrieval. When the user asks for one named fact, return only that line
+    # so the answer cannot spill unrelated values into the chat.
+    single_fact = _single_requested_fact(question, hits)
+    if single_fact:
+        fact_text, fact_hit = single_fact
+        return Answer(
+            text=fact_text,
+            citation_url=fact_hit.url,
+            refused=False,
+            reason="",
+            last_updated=f"Last updated from sources: {fact_hit.fetched_at[:10]}",
+            confidence=1.0,
+            source_heading=fact_hit.heading,
         )
 
     allowed_urls = {hit.url for hit in hits}
