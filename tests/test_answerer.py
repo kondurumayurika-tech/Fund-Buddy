@@ -114,6 +114,32 @@ def test_general_exit_load_question_uses_sebi_definition() -> None:
     assert result.last_updated == "Last updated from sources: 2026-12-03"
 
 
+def test_general_sip_question_uses_hdfc_definition() -> None:
+    sip_hit = Hit(
+        chunk_id="hdfc-sip-faq",
+        text="HDFC Mutual Fund defines SIP as investing a fixed amount regularly.",
+        score=0.9,
+        url="https://www.hdfcfund.com/learn/sip",
+        heading="Overview",
+        scheme="HDFC Mutual Fund",
+        fetched_at="2026-12-03T00:00:00+05:30",
+        category="Reference",
+    )
+    result = answer(
+        "What is SIP?",
+        client=ExplodingClient(),
+        retriever=lambda question: ([sip_hit], ""),
+    )
+
+    assert not result.refused
+    assert result.text == (
+        "SIP (Systematic Investment Plan) is a way to invest a fixed amount "
+        "in a mutual fund scheme at regular intervals."
+    )
+    assert result.citation_url == sip_hit.url
+    assert result.last_updated == "Last updated from sources: 2026-12-03"
+
+
 @pytest.mark.parametrize(
     "question",
     [

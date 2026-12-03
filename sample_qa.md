@@ -9,6 +9,13 @@ Exit load is a fee charged when mutual fund units are redeemed before a specifie
 Source: [SEBI Investor guide to exit load](https://investor.sebi.gov.in/exit_load.html)
 Last updated from sources: 2026-12-03
 
+### What is SIP?
+
+SIP (Systematic Investment Plan) is a way to invest a fixed amount in a mutual fund scheme at regular intervals.
+
+Source: [HDFC Mutual Fund SIP guide](https://www.hdfcfund.com/learn/sip)
+Last updated from sources: 2026-12-03
+
 ### What is the lock-in period for HDFC ELSS - Tax Saver Fund?
 
 HDFC states that the scheme has a statutory lock-in of 3 years.

@@ -40,6 +40,7 @@ DEFAULT_MODEL = "qwen/qwen3.8-27b"
 ROOT = Path(__file__).resolve().parent.parent
 DOCUMENTS_PATH = ROOT / "artifacts" / "processed" / "documents.jsonl"
 SEBI_EXIT_LOAD_URL = "https://investor.sebi.gov.in/exit_load.html"
+HDFC_SIP_GUIDE_URL = "https://www.hdfcfund.com/learn/sip"
 
 
 @dataclass(frozen=True)
@@ -187,6 +188,17 @@ def _is_general_exit_load_question(question: str) -> bool:
     return bool(asks_exit_load and not names_scheme)
 
 
+def _is_general_sip_question(question: str) -> bool:
+    lowered = question.lower()
+    asks_definition = re.search(
+        r"\b(?:what\s+is|what's|define|meaning\s+of)\s+(?:a\s+|an\s+)?"
+        r"(?:sip|systematic\s+investment\s+plan)\b",
+        lowered,
+    ) or re.search(r"\bwhat\s+does\s+sip\s+stand\s+for\b", lowered)
+    asks_scheme_amount = re.search(r"\b(?:minimum|amount|installment|instalment)\b", lowered)
+    return bool(asks_definition and not asks_scheme_amount)
+
+
 def answer(
     question: str,
     *,
@@ -234,6 +246,22 @@ def answer(
                     "Exit load is a fee charged when mutual fund units are redeemed "
                     "before a specified period. The applicable charge depends on the "
                     "scheme's terms and when the units are redeemed."
+                ),
+                citation_url=definition_hit.url,
+                refused=False,
+                reason="",
+                last_updated=f"Last updated from sources: {definition_hit.fetched_at[:10]}",
+                confidence=1.0,
+                source_heading=definition_hit.heading,
+            )
+
+    if _is_general_sip_question(question):
+        definition_hit = next((hit for hit in hits if hit.url == HDFC_SIP_GUIDE_URL), None)
+        if definition_hit:
+            return Answer(
+                text=(
+                    "SIP (Systematic Investment Plan) is a way to invest a fixed amount "
+                    "in a mutual fund scheme at regular intervals."
                 ),
                 citation_url=definition_hit.url,
                 refused=False,

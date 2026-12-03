@@ -123,8 +123,8 @@ corpus:
     category: Reference
 
   - id: hdfc-sip-faq
-    url: https://www.hdfcfund.com/services/faqs/systematic-investment-plan
-    page_title: HDFC Mutual Fund systematic investment plan FAQ
+    url: https://www.hdfcfund.com/learn/sip
+    page_title: What is SIP? HDFC Mutual Fund guide
     scheme: HDFC Mutual Fund
     plan: null
     category: Reference
