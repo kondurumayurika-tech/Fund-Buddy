@@ -194,7 +194,7 @@ See `implementation.md` for tasks, gates and estimates.
 | `python -m ingest.inspect "<term>"` | Keyword search across sections |
 | `python -m eval.run_eval` | Golden-set metrics + dated `eval/results/*.json` |
 | `python -m scripts.demo` | Stage-by-stage walkthrough with real data |
-| `pytest` | Offline tests (latest: 72 passed, 5 skipped) |
+| `pytest` | Offline tests (latest: 74 passed, 5 skipped) |
 | `RUN_MODEL_TESTS=1 pytest` | Include live index/model integration tests |
 | `ruff check .` | Lint |
 
@@ -220,7 +220,7 @@ See `implementation.md` for tasks, gates and estimates.
   sources, then publish the rebuilt artifacts. Fetch dates are shown with answers.
 - The latest offline report (`eval/results/2026-12-03.json`) has 100% retrieval,
   citation, sentence, and refusal metrics, with 0 PII leaks and performance
-  claims. Its p95 latency is 174.1 ms.
+  claims. Its p95 latency is 386.0 ms in the latest local run; timing varies by environment.
 
 ---
 

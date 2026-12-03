@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import base64
 import html
+import logging
 import os
 from pathlib import Path
 
@@ -152,6 +153,7 @@ def submit_question(question: str, scheme: str | None = None) -> None:
     try:
         result = answer(question)
     except Exception:
+        logging.getLogger(__name__).exception("Chat answer failed")
         st.session_state.messages.append(
             {
                 "role": "not_found",

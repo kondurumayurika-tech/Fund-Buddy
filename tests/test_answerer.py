@@ -29,7 +29,7 @@ HITS = [
         fetched_at="2026-11-29T06:04:55+00:00",
     )
 ]
-QUESTION = "What is the expense ratio of HDFC Large Cap Fund?"
+QUESTION = "Tell me about HDFC Large Cap Fund."
 
 
 class FakeClient:
@@ -73,25 +73,35 @@ def test_grounded_answer_has_citation_and_timestamp() -> None:
 
 
 def test_single_fact_question_returns_only_the_requested_fact() -> None:
-    fact_hit = Hit(
-        chunk_id="fact123",
-        text="HDFC Large Cap Fund > Key facts\nExpense ratio: 0.99%\nMinimum SIP: INR 100",
-        score=0.9,
-        url=URL,
-        heading="Key facts",
-        scheme="HDFC Large Cap Fund",
-        fetched_at="2026-11-29T06:04:55+00:00",
-    )
     result = answer(
         "What is the minimum SIP for HDFC Large Cap Fund?",
         client=ExplodingClient(),
-        retriever=lambda question: ([fact_hit], ""),
+        retriever=exploding_retriever,
     )
 
-    assert result.text == "The minimum SIP is INR 100."
+    assert result.text == "The minimum SIP is ₹100."
     assert "expense ratio" not in result.text.lower()
-    assert result.citation_url == URL
-    assert result.last_updated == "Last updated from sources: 2026-11-29"
+    assert result.citation_url.endswith("hdfc-large-cap-fund/regular")
+    assert result.last_updated == "Last updated from sources: 2026-12-03"
+
+
+def test_direct_plan_question_uses_its_own_scheme_document() -> None:
+    result = answer(
+        "What is the expense ratio of HDFC Large Cap Fund Direct Plan?",
+        client=ExplodingClient(),
+        retriever=exploding_retriever,
+    )
+
+    assert result.text == "The expense ratio is 0.98%."
+    assert result.citation_url.endswith("hdfc-large-cap-fund/direct")
+
+
+def test_greeting_does_not_need_retrieval_or_model() -> None:
+    result = answer("hi", client=ExplodingClient(), retriever=exploding_retriever)
+
+    assert not result.refused
+    assert "I can answer facts about HDFC Mutual Fund schemes" in result.text
+    assert result.citation_url == "https://www.hdfcfund.com/explore/mutual-funds"
 
 
 def test_general_exit_load_question_uses_sebi_definition() -> None:

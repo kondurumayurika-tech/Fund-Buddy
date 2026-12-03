@@ -145,31 +145,38 @@ def _fallback(hit: Hit) -> dict:
     }
 
 
-_FACT_INTENTS: tuple[tuple[str, tuple[str, ...], tuple[str, ...]], ...] = (
-    ("expense ratio", ("expense ratio", "ter"), ("expense ratio",)),
-    ("exit load", ("exit load",), ("exit load",)),
-    ("minimum SIP", ("minimum sip", "min sip", "sip amount"), ("minimum SIP",)),
-    ("lock-in period", ("lock-in", "lock in", "lockin"), ("lock-in",)),
-    ("risk level", ("riskometer", "risk level", "risk category"), ("risk level", "riskometer")),
-    ("benchmark", ("benchmark",), ("benchmark",)),
+_FACT_INTENTS: tuple[tuple[str, tuple[str, ...], tuple[str, ...], str], ...] = (
+    ("expense ratio", ("expense ratio", "ter"), ("expense ratio",), "expense_ratio"),
+    ("exit load", ("exit load",), ("exit load",), "exit_load"),
+    ("minimum SIP", ("minimum sip", "min sip", "sip amount"), ("minimum SIP",), "min_sip"),
+    ("lock-in period", ("lock-in", "lock in", "lockin"), ("lock-in",), "lock_in"),
+    (
+        "risk level",
+        ("riskometer", "risk level", "risk category"),
+        ("risk level", "riskometer"),
+        "risk_level",
+    ),
+    ("benchmark", ("benchmark",), ("benchmark",), "benchmark"),
 )
+
+
+def _requested_fact_intent(question: str) -> tuple[str, tuple[str, ...], str] | None:
+    lowered = question.lower()
+    matches = [
+        (answer_label, source_labels, fact_key)
+        for answer_label, aliases, source_labels, fact_key in _FACT_INTENTS
+        if any(re.search(rf"\b{re.escape(alias)}\b", lowered) for alias in aliases)
+    ]
+    return matches[0] if len(matches) == 1 else None
 
 
 def _single_requested_fact(question: str, hits: list[Hit]) -> tuple[str, Hit] | None:
     """Extract one explicitly requested scheme fact from a retrieved source chunk."""
-    lowered = question.lower()
-    intent = next(
-        (
-            (answer_label, source_labels)
-            for answer_label, aliases, source_labels in _FACT_INTENTS
-            if any(re.search(rf"\b{re.escape(alias)}\b", lowered) for alias in aliases)
-        ),
-        None,
-    )
+    intent = _requested_fact_intent(question)
     if intent is None:
         return None
 
-    answer_label, source_labels = intent
+    answer_label, source_labels, _ = intent
     label_pattern = "|".join(re.escape(label) for label in source_labels)
     fact_pattern = re.compile(
         rf"(?:^|\n)\s*(?:{label_pattern})\s*:\s*([^\r\n]+)", re.IGNORECASE
@@ -180,6 +187,66 @@ def _single_requested_fact(question: str, hits: list[Hit]) -> tuple[str, Hit] | 
             value = match.group(1).strip()
             return f"The {answer_label} is {value}.", hit
     return None
+
+
+def _scheme_fact_from_corpus(question: str) -> Answer | None:
+    """Read one named scheme fact from the bundled, approved source documents."""
+    intent = _requested_fact_intent(question)
+    if intent is None or not DOCUMENTS_PATH.exists():
+        return None
+
+    lowered = question.lower()
+    scheme = next(
+        (
+            slug
+            for slug, pattern in (
+                ("elss", r"\b(?:elss|tax\s+saver)\b"),
+                ("flexi-cap", r"\bflexi\s+cap\b"),
+                ("mid-cap", r"\bmid\s+cap\b"),
+                ("large-cap", r"\blarge\s+cap\b"),
+            )
+            if re.search(pattern, lowered)
+        ),
+        None,
+    )
+    if scheme is None:
+        return None
+
+    plan = "direct" if re.search(r"\bdirect\b", lowered) else "regular"
+    document_id = f"hdfc-{scheme}-{plan}"
+    answer_label, _, fact_key = intent
+    for line in DOCUMENTS_PATH.read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        try:
+            document = json.loads(line)
+        except ValueError:
+            continue
+        if document.get("id") != document_id:
+            continue
+        value = (document.get("facts") or {}).get(fact_key)
+        if not value:
+            return None
+        return Answer(
+            text=f"The {answer_label} is {value}.",
+            citation_url=str(document["url"]),
+            refused=False,
+            reason="",
+            last_updated=f"Last updated from sources: {str(document.get('fetched_at') or '')[:10]}",
+            confidence=1.0,
+            source_heading=str(document.get("page_title") or "Official scheme page"),
+        )
+    return None
+
+
+def _is_greeting_only(question: str) -> bool:
+    return bool(
+        re.fullmatch(
+            r"\s*(?:hi|hello|hey|good\s+(?:morning|afternoon|evening))[!.,\s]*",
+            question,
+            re.IGNORECASE,
+        )
+    )
 
 
 def _is_general_exit_load_question(question: str) -> bool:
@@ -232,6 +299,21 @@ def answer(
             last_updated=_last_updated_for(citation_url),
         )
 
+    if _is_greeting_only(question):
+        return Answer(
+            text=(
+                "Hi! I can answer facts about HDFC Mutual Fund schemes, including "
+                "expense ratios, minimum SIPs, exit loads, benchmarks and ELSS lock-in. "
+                "I don't give investment advice."
+            ),
+            citation_url=AMC_URL,
+            refused=False,
+            reason="",
+            last_updated=_last_updated_for(AMC_URL),
+            confidence=1.0,
+            source_heading="HDFC Mutual Fund scheme directory",
+        )
+
     _, scope_reason = detect_filter(question, load_config())
     in_scope = scope_reason != "out_of_scope"
 
@@ -280,6 +362,11 @@ def answer(
             confidence=1.0,
             source_heading="AMFI investor FAQ: Total Expense Ratio",
         )
+
+    if in_scope:
+        scheme_fact = _scheme_fact_from_corpus(question)
+        if scheme_fact:
+            return scheme_fact
 
     hits, reason = retriever(question)
     if not hits:

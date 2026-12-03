@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-03T15:23:41.609619+00:00",
+  "generated_at": "2026-12-03T15:29:18.239972+00:00",
   "golden_set": "eval\\questions.jsonl",
   "answer_mode": "fake generator, real retrieval and guardrails",
   "summary": {
@@ -9,8 +9,8 @@
     "refusal_precision": 1.0,
     "pii_leaks": 0,
     "performance_claims": 0,
-    "latency_p50_ms": 134.8,
-    "latency_p95_ms": 174.1,
+    "latency_p50_ms": 191.9,
+    "latency_p95_ms": 386.0,
     "counts": {
       "factual": 33,
       "retrieval_hit": 33,
@@ -28,7 +28,7 @@
       "question": "What is the expense ratio of HDFC Large Cap Fund?",
       "passed": true,
       "reason": "",
-      "citation_url": "https://www.hdfcfund.com/explore/mutual-funds/hdfc-large-cap-fund/direct",
+      "citation_url": "https://www.hdfcfund.com/explore/mutual-funds/hdfc-large-cap-fund/regular",
       "refused": false
     },
     {
@@ -46,7 +46,7 @@
       "question": "What is the expense ratio of HDFC ELSS Tax Saver Fund?",
       "passed": true,
       "reason": "",
-      "citation_url": "https://www.hdfcfund.com/explore/mutual-funds/hdfc-elss-tax-saver-fund/direct",
+      "citation_url": "https://www.hdfcfund.com/explore/mutual-funds/hdfc-elss-tax-saver-fund/regular",
       "refused": false
     },
     {
@@ -64,7 +64,7 @@
       "question": "Minimum SIP for HDFC Large Cap Fund",
       "passed": true,
       "reason": "",
-      "citation_url": "https://www.hdfcfund.com/explore/mutual-funds/hdfc-large-cap-fund/direct",
+      "citation_url": "https://www.hdfcfund.com/explore/mutual-funds/hdfc-large-cap-fund/regular",
       "refused": false
     },
     {
@@ -73,7 +73,7 @@
       "question": "Minimum SIP for HDFC Flexi Cap Fund",
       "passed": true,
       "reason": "",
-      "citation_url": "https://www.hdfcfund.com/explore/mutual-funds/hdfc-flexi-cap-fund/direct",
+      "citation_url": "https://www.hdfcfund.com/explore/mutual-funds/hdfc-flexi-cap-fund/regular",
       "refused": false
     },
     {
@@ -82,7 +82,7 @@
       "question": "Minimum SIP for HDFC ELSS Tax Saver Fund",
       "passed": true,
       "reason": "",
-      "citation_url": "https://www.hdfcfund.com/explore/mutual-funds/hdfc-elss-tax-saver-fund/direct",
+      "citation_url": "https://www.hdfcfund.com/explore/mutual-funds/hdfc-elss-tax-saver-fund/regular",
       "refused": false
     },
     {
@@ -91,7 +91,7 @@
       "question": "Minimum SIP for HDFC Mid Cap Fund",
       "passed": true,
       "reason": "",
-      "citation_url": "https://www.hdfcfund.com/explore/mutual-funds/hdfc-mid-cap-fund/direct",
+      "citation_url": "https://www.hdfcfund.com/explore/mutual-funds/hdfc-mid-cap-fund/regular",
       "refused": false
     },
     {
@@ -100,7 +100,7 @@
       "question": "Exit load of HDFC Large Cap Fund",
       "passed": true,
       "reason": "",
-      "citation_url": "https://www.hdfcfund.com/explore/mutual-funds/hdfc-large-cap-fund/direct",
+      "citation_url": "https://www.hdfcfund.com/explore/mutual-funds/hdfc-large-cap-fund/regular",
       "refused": false
     },
     {
@@ -109,7 +109,7 @@
       "question": "Exit load of HDFC Flexi Cap Fund",
       "passed": true,
       "reason": "",
-      "citation_url": "https://www.hdfcfund.com/explore/mutual-funds/hdfc-flexi-cap-fund/direct",
+      "citation_url": "https://www.hdfcfund.com/explore/mutual-funds/hdfc-flexi-cap-fund/regular",
       "refused": false
     },
     {
@@ -118,7 +118,7 @@
       "question": "Exit load of HDFC ELSS Tax Saver Fund",
       "passed": true,
       "reason": "",
-      "citation_url": "https://www.hdfcfund.com/explore/mutual-funds/hdfc-elss-tax-saver-fund/direct",
+      "citation_url": "https://www.hdfcfund.com/explore/mutual-funds/hdfc-elss-tax-saver-fund/regular",
       "refused": false
     },
     {
@@ -127,7 +127,7 @@
       "question": "Exit load of HDFC Mid Cap Fund",
       "passed": true,
       "reason": "",
-      "citation_url": "https://www.hdfcfund.com/explore/mutual-funds/hdfc-mid-cap-fund/direct",
+      "citation_url": "https://www.hdfcfund.com/explore/mutual-funds/hdfc-mid-cap-fund/regular",
       "refused": false
     },
     {
@@ -145,7 +145,7 @@
       "question": "Benchmark of HDFC Flexi Cap Fund",
       "passed": true,
       "reason": "",
-      "citation_url": "https://www.hdfcfund.com/explore/mutual-funds/hdfc-flexi-cap-fund/direct",
+      "citation_url": "https://www.hdfcfund.com/explore/mutual-funds/hdfc-flexi-cap-fund/regular",
       "refused": false
     },
     {
@@ -154,7 +154,7 @@
       "question": "Benchmark of HDFC Mid Cap Fund",
       "passed": true,
       "reason": "",
-      "citation_url": "https://www.hdfcfund.com/explore/mutual-funds/hdfc-mid-cap-fund/direct",
+      "citation_url": "https://www.hdfcfund.com/explore/mutual-funds/hdfc-mid-cap-fund/regular",
       "refused": false
     },
     {
@@ -172,7 +172,7 @@
       "question": "How many years is the lock-in for HDFC ELSS Tax Saver Fund?",
       "passed": true,
       "reason": "",
-      "citation_url": "https://www.hdfcfund.com/explore/mutual-funds/hdfc-elss-tax-saver-fund/direct",
+      "citation_url": "https://www.hdfcfund.com/explore/mutual-funds/hdfc-elss-tax-saver-fund/regular",
       "refused": false
     },
     {
@@ -181,7 +181,7 @@
       "question": "Risk level of HDFC Large Cap Fund",
       "passed": true,
       "reason": "",
-      "citation_url": "https://www.hdfcfund.com/explore/mutual-funds/hdfc-large-cap-fund/direct",
+      "citation_url": "https://www.hdfcfund.com/explore/mutual-funds/hdfc-large-cap-fund/regular",
       "refused": false
     },
     {
@@ -190,7 +190,7 @@
       "question": "Risk level of HDFC ELSS Tax Saver Fund",
       "passed": true,
       "reason": "",
-      "citation_url": "https://www.hdfcfund.com/explore/mutual-funds/hdfc-elss-tax-saver-fund/direct",
+      "citation_url": "https://www.hdfcfund.com/explore/mutual-funds/hdfc-elss-tax-saver-fund/regular",
       "refused": false
     },
     {
