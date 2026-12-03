@@ -39,6 +39,7 @@ GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 DEFAULT_MODEL = "qwen/qwen3.8-27b"
 ROOT = Path(__file__).resolve().parent.parent
 DOCUMENTS_PATH = ROOT / "artifacts" / "processed" / "documents.jsonl"
+SEBI_EXIT_LOAD_URL = "https://investor.sebi.gov.in/exit_load.html"
 
 
 @dataclass(frozen=True)
@@ -177,6 +178,15 @@ def _single_requested_fact(question: str, hits: list[Hit]) -> tuple[str, Hit] | 
     return None
 
 
+def _is_general_exit_load_question(question: str) -> bool:
+    lowered = question.lower()
+    asks_exit_load = re.search(r"\bexit\s+load\b", lowered)
+    names_scheme = re.search(
+        r"\b(?:large\s+cap|flexi\s+cap|mid\s+cap|elss|tax\s+saver)\b", lowered
+    )
+    return bool(asks_exit_load and not names_scheme)
+
+
 def answer(
     question: str,
     *,
@@ -215,6 +225,23 @@ def answer(
             reason=reason or "no_context",
             last_updated=_last_updated_for(AMC_URL),
         )
+
+    if _is_general_exit_load_question(question):
+        definition_hit = next((hit for hit in hits if hit.url == SEBI_EXIT_LOAD_URL), None)
+        if definition_hit:
+            return Answer(
+                text=(
+                    "Exit load is a fee charged when mutual fund units are redeemed "
+                    "before a specified period. The applicable charge depends on the "
+                    "scheme's terms and when the units are redeemed."
+                ),
+                citation_url=definition_hit.url,
+                refused=False,
+                reason="",
+                last_updated=f"Last updated from sources: {definition_hit.fetched_at[:10]}",
+                confidence=1.0,
+                source_heading=definition_hit.heading,
+            )
 
     # Key-fact chunks intentionally contain several facts for efficient
     # retrieval. When the user asks for one named fact, return only that line

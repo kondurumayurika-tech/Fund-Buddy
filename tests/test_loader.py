@@ -91,6 +91,48 @@ def test_cached_html_keeps_its_original_fetch_timestamp(tmp_path) -> None:
     assert timestamp_path.read_text(encoding="utf-8") == recorded_timestamp
 
 
+def test_corpus_uses_snapshot_when_source_fetch_fails(tmp_path, monkeypatch) -> None:
+    import ingest.loader as loader
+
+    corpus_path = tmp_path / "corpus.yaml"
+    corpus_path.write_text(
+        "corpus:\n"
+        "  - id: sebi-exit-load\n"
+        "    url: https://investor.sebi.gov.in/exit_load.html\n"
+        "    page_title: SEBI exit load guide\n"
+        "    scheme: HDFC Mutual Fund\n"
+        "    plan: null\n"
+        "    category: Reference\n",
+        encoding="utf-8",
+    )
+    snapshots_path = tmp_path / "source_snapshots.yaml"
+    snapshots_path.write_text(
+        'fetched_at: "2026-12-03T00:00:00+05:30"\n'
+        "snapshots:\n"
+        "  sebi-exit-load: |\n"
+        "    SEBI Investor Exit Load\n"
+        "    SEBI defines exit load as a fee for redemption before a pre-defined period.\n"
+        "    The applicable charge depends on scheme terms and redemption timing.\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(loader, "CONFIG_PATH", corpus_path)
+    monkeypatch.setattr(loader, "SNAPSHOTS_PATH", snapshots_path)
+    monkeypatch.setattr(loader, "RAW_DIR", tmp_path / "raw")
+    monkeypatch.setattr(
+        loader,
+        "fetch_html",
+        lambda *args, **kwargs: (_ for _ in ()).throw(RuntimeError("fetch blocked")),
+    )
+
+    documents = loader.load_corpus()
+
+    assert len(documents) == 1
+    assert "pre-defined period" in "\n".join(
+        section.text for section in documents[0].sections
+    )
+    assert documents[0].fetched_at == "2026-12-03T00:00:00+05:30"
+
+
 def test_table_is_flattened_to_label_value() -> None:
     soup = BeautifulSoup("<table><tr><th>Expense ratio</th><td>1.03%</td></tr></table>", "lxml")
     assert _table_to_text(soup.table) == "Expense ratio: 1.03%"

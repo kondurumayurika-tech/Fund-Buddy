@@ -677,8 +677,17 @@ def load_corpus(*, force: bool = False) -> list[Document]:
     documents: list[Document] = []
     for entry in entries:
         destination = RAW_DIR / f"{entry['id']}.html"
-        html = fetch_html(entry["url"], destination, force=force)
         fetched_at_path = destination.with_suffix(destination.suffix + ".fetched_at")
+        try:
+            html = fetch_html(entry["url"], destination, force=force)
+        except RuntimeError:
+            snapshot = _snapshot_for(entry["id"])
+            if not snapshot:
+                raise
+            html = _render_snapshot_html(entry["id"], snapshot)
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            destination.write_text(html, encoding="utf-8")
+            fetched_at_path.write_text(snapshot["fetched_at"], encoding="utf-8")
         fetched_at = fetched_at_path.read_text(encoding="utf-8").strip()
         document = parse_document(
             html,

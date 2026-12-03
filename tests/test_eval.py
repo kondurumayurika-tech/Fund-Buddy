@@ -13,9 +13,9 @@ from eval.run_eval import RESULTS_DIR, load_questions
 def test_golden_set_has_expected_mix() -> None:
     entries = load_questions()
     kinds = Counter(entry["type"] for entry in entries)
-    assert len(entries) == 39
-    assert kinds == {"factual": 30, "refusal": 6, "pii": 3}
-    assert len({entry["id"] for entry in entries}) == 39
+    assert len(entries) == 40
+    assert kinds == {"factual": 31, "refusal": 6, "pii": 3}
+    assert len({entry["id"] for entry in entries}) == 40
     assert all(entry["question"].strip() for entry in entries)
 
 

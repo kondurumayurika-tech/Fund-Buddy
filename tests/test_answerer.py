@@ -90,6 +90,30 @@ def test_single_fact_question_returns_only_the_requested_fact() -> None:
     assert result.last_updated == "Last updated from sources: 2026-11-29"
 
 
+def test_general_exit_load_question_uses_sebi_definition() -> None:
+    sebi_hit = Hit(
+        chunk_id="sebi-exit-load",
+        text="SEBI Investor > What is Exit Load? Exit load is a fee when units are redeemed early.",
+        score=0.9,
+        url="https://investor.sebi.gov.in/exit_load.html",
+        heading="What is Exit Load?",
+        scheme="HDFC Mutual Fund",
+        fetched_at="2026-12-03T00:00:00+05:30",
+        category="Reference",
+    )
+    result = answer(
+        "What is exit load?",
+        client=ExplodingClient(),
+        retriever=lambda question: ([sebi_hit], ""),
+    )
+
+    assert not result.refused
+    assert result.text.startswith("Exit load is a fee charged")
+    assert "expense ratio" not in result.text.lower()
+    assert result.citation_url == sebi_hit.url
+    assert result.last_updated == "Last updated from sources: 2026-12-03"
+
+
 @pytest.mark.parametrize(
     "question",
     [

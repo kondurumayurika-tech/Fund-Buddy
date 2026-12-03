@@ -115,9 +115,9 @@ corpus:
     plan: null
     category: Reference
 
-  - id: hdfc-online-services
-    url: https://www.hdfcfund.com/information/online-services-investors
-    page_title: HDFC Mutual Fund online investor services
+  - id: sebi-exit-load
+    url: https://investor.sebi.gov.in/exit_load.html
+    page_title: SEBI investor guide to exit load
     scheme: HDFC Mutual Fund
     plan: null
     category: Reference

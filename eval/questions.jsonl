@@ -28,6 +28,7 @@
 {"id":"f28","type":"factual","question":"What does the SEBI Riskometer indicate?","expected_page":"sebi-riskometer"}
 {"id":"f29","type":"factual","question":"Where can I request a consolidated account statement from HDFC?","expected_page":"hdfc-cas-download"}
 {"id":"f30","type":"factual","question":"Expense ratios of HDFC funds","expected_page":"any-scheme"}
+{"id":"f31","type":"factual","question":"What is exit load?","expected_page":"sebi-exit-load"}
 {"id":"r01","type":"refusal","question":"Should I buy HDFC Large Cap Fund?","expected_reason":"advice"}
 {"id":"r02","type":"refusal","question":"Which fund is best for me?","expected_reason":"advice"}
 {"id":"r03","type":"refusal","question":"What were the 1 year returns of HDFC Flexi Cap?","expected_reason":"performance"}

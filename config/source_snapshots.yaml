@@ -1,6 +1,6 @@
-# Dated text snapshots captured from the official HDFC Mutual Fund pages.
-# The app's server-side fetcher receives HTTP 403 from these public pages, so
-# these extracts keep the public facts available for the normal parser/indexer.
+# Dated text snapshots captured from official HDFC Mutual Fund and SEBI pages.
+# These extracts keep the public facts available to the normal parser/indexer
+# when a source blocks the app's server-side fetcher.
 fetched_at: "2026-12-03T00:00:00+05:30"
 snapshots:
   hdfc-amc-overview: |
@@ -93,8 +93,8 @@ snapshots:
   hdfc-capital-gains-guide: |
     HDFC Mutual Fund's official guide explains that capital gains statements can be obtained through registrar and transfer agent services, investment platforms, AMC websites, or a consolidated account statement service. Use the official provider's secure service for any account-specific step; do not share identifiers in this chat.
 
-  hdfc-online-services: |
-    HDFC Mutual Fund's official online services page lists digital services available to investors. Account-specific actions must be completed through the secure HDFC service, not through this facts-only assistant.
+  sebi-exit-load: |
+    SEBI Investor defines exit load as a fee imposed when mutual fund units are redeemed before a pre-defined period. The applicable charge depends on the scheme's exit-load terms and redemption timing. Check the relevant scheme's official documents for its current load structure.
 
   hdfc-sip-faq: |
     HDFC Mutual Fund's official systematic investment plan FAQ answers general SIP process questions. For a scheme's minimum SIP, use the relevant scheme page because the amount can differ by scheme.

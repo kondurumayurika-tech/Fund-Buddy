@@ -1,6 +1,13 @@
 # Sample Q&A
 
-Sample answers below come from official HDFC Mutual Fund pages checked on 2026-12-03. Each answer is short, facts-only, and links to one source.
+Sample answers below come from official HDFC Mutual Fund and SEBI pages checked on 2026-12-03. Each answer is short, facts-only, and links to one source.
+
+### What is an exit load?
+
+Exit load is a fee charged when mutual fund units are redeemed before a specified period. The applicable charge depends on the scheme's terms and when the units are redeemed.
+
+Source: [SEBI Investor guide to exit load](https://investor.sebi.gov.in/exit_load.html)
+Last updated from sources: 2026-12-03
 
 ### What is the lock-in period for HDFC ELSS - Tax Saver Fund?
 
